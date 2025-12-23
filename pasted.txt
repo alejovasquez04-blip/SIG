@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG - Gestión de Cilindros Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .role-selector {
+            padding: 10px 20px;
+            border: 2px solid white;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .role-selector:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.info {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            width: 300px;
+            font-size: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        th.sortable::after {
+            content: ' ↕';
+            opacity: 0.5;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-sig {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge-cgp {
+            background: #43e97b;
+            color: white;
+        }
+
+        .badge-messer {
+            background: #f5576c;
+            color: white;
+        }
+
+        .badge-sumind {
+            background: #4facfe;
+            color: white;
+        }
+
+        .badge-cliente {
+            background: #f093fb;
+            color: white;
+        }
+
+        .badge-llenado {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 0 3px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .action-btn.view {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn.edit {
+            background: #43e97b;
+            color: white;
+        }
+
+        .action-btn.move {
+            background: #f5576c;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .client-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .client-view h2 {
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tab {
+                padding: 15px 10px;
+                font-size: 14px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .table-header {
+                flex-direction: column;
+            }
+        }
+
+        .client-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .client-stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .client-stat-item .label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .client-stat-item .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 SIG - Gestión de Cilindros Pro</h1>
+            <div class="user-info">
+                <select class="role-selector" id="roleSelector">
+                    <option value="admin">👤 Administrador</option>
+                    <option value="user">👤 Usuario</option>
+                    <option value="client">👥 Vista Cliente</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="adminView">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+                <button class="nav-tab" data-tab="cilindros">🔵 Cilindros</button>
+                <button class="nav-tab" data-tab="movimientos">🔄 Movimientos</button>
+                <button class="nav-tab" data-tab="clientes">👥 Clientes</button>
+                <button class="nav-tab" data-tab="reportes">📈 Reportes</button>
+                <button class="nav-tab" data-tab="importar">📥 Importar</button>
+            </div>
+
+            <div class="content">
+                <!-- DASHBOARD -->
+                <div class="tab-content active" id="dashboard">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <h3>Total Cilindros</h3>
+                            <div class="value" id="totalCilindros">0</div>
+                            <small id="totalCilindrosDesc">Cargando...</small>
+                        </div>
+                        <div class="stat-card warning">
+                            <h3>⚠️ Cobrando Arriendo</h3>
+                            <div class="value" id="alertaArriendo">0</div>
+                            <small>Cilindros > 90 días</small>
+                        </div>
+                        <div class="stat-card success">
+                            <h3>En Clientes</h3>
+                            <div class="value" id="enClientes">0</div>
+                            <small>Actualmente alquilados</small>
+                        </div>
+                        <div class="stat-card info">
+                            <h3>Disponibles</h3>
+                            <div class="value" id="disponibles">0</div>
+                            <small>En SIG / Listos</small>
+                        </div>
+                        <div class="stat-card orange">
+                            <h3>📍 En Llenado</h3>
+                            <div class="value" id="enLlenado">0</div>
+                            <small>Sumind, CGP, Alvaro</small>
+                        </div>
+                        <div class="stat-card">
+                            <h3>💰 Arriendo Total</h3>
+                            <div class="value" id="arriendoTotal" style="font-size: 28px;">$0</div>
+                            <small>Cobro pendiente</small>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>⚠️ Alertas de Arriendo (Más de 90 días)</h2>
+                        <div id="alertasContainer"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>🔔 Próximos a Vencimiento (60-90 días)</h2>
+                        <div id="proximosContainer"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>🔧 Pruebas Hidrostáticas Pendientes</h2>
+                        <div id="pruebasContainer"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>📊 Distribución por Tipo de Gas</h2>
+                        <div id="estadisticasGas" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h2>🏆 Top 10 Clientes por Cilindros</h2>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Cliente</th>
+                                    <th>Cilindros</th>
+                                    <th>Días Promedio</th>
+                                    <th>Arriendo Pendiente</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topClientes">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CILINDROS -->
+                <div class="tab-content" id="cilindros">
+                    <div class="form-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                            <h2>➕ Registrar Nuevo Cilindro</h2>
+                        </div>
+                        <form id="formCilindro">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Código Único *</label>
+                                    <input type="text" id="codigoCilindro" required placeholder="Ej: SIG-001">
+                                </div>
+                                <div class="form-group">
+                                    <label>Propietario *</label>
+                                    <select id="propietarioCilindro" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="SIG" selected>SIG (Propio)</option>
+                                        <option value="Messer">Messer</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tipo de Gas *</label>
+                                    <select id="tipoGas" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="Oxigeno" selected>Oxígeno</option>
+                                        <option value="Nitrogeno">Nitrógeno</option>
+                                        <option value="Argon">Argón</option>
+                                        <option value="Acetileno">Acetileno</option>
+                                        <option value="CO2">CO2</option>
+                                        <option value="Mezcla">Mezcla</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Capacidad *</label>
+                                    <select id="capacidad" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="1m3">1 m³</option>
+                                        <option value="3m3">3 m³</option>
+                                        <option value="3kg">3 kg</option>
+                                        <option value="6.5m3" selected>6.5 m³</option>
+                                        <option value="6.5kg">6.5 kg</option>
+                                        <option value="8.5m3">8.5 m³</option>
+                                        <option value="9.5m3">9.5 m³</option>
+                                        <option value="25kg">25 kg</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Estado Inicial *</label>
+                                    <select id="estadoInicial" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="En SIG" selected>En SIG</option>
+                                        <option value="En Llenado">En Llenado</option>
+                                        <option value="En CGP">En CGP</option>
+                                        <option value="En Messer">En Messer</option>
+                                        <option value="En Sumind">En Sumind</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fecha de Registro</label>
+                                    <input type="date" id="fechaRegistro" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label>Última Prueba Hidrostática</label>
+                                    <input type="date" id="pruebaHidrostatica">
+                                </div>
+                                <div class="form-group">
+                                    <label>Cliente Actual (si aplica)</label>
+                                    <select id="clienteInicialCilindro">
+                                        <option value="">Sin cliente</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="fechaSalidaGroup" style="display: none;">
+                                    <label>Fecha de Salida a Cliente</label>
+                                    <input type="date" id="fechaSalidaInicial">
+                                </div>
+                                <div class="form-group">
+                                    <label>Número de Serie</label>
+                                    <input type="text" id="numeroSerie" placeholder="Opcional">
+                                </div>
+                            </div>
+                            <br>
+                            <button type="submit" class="btn btn-primary">✅ Registrar Cilindro</button>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h2>📦 Inventario de Cilindros (<span id="countCilindros">0</span>)</h2>
+                            <div class="filter-group">
+                                <input type="text" class="search-box" id="searchCilindros" placeholder="🔍 Buscar...">
+                                <select class="filter-select" id="filterEstado">
+                                    <option value="">Todos los estados</option>
+                                    <option value="En SIG">En SIG</option>
+                                    <option value="En Cliente">En Cliente</option>
+                                    <option value="En Sumind">En Sumind</option>
+                                    <option value="En CGP">En CGP</option>
+                                    <option value="En Llenado">En Llenado</option>
+                                </select>
+                                <select class="filter-select" id="filterGas">
+                                    <option value="">Todos los gases</option>
+                                    <option value="Oxigeno">Oxígeno</option>
+                                    <option value="Nitrogeno">Nitrógeno</option>
+                                    <option value="Argon">Argón</option>
+                                    <option value="Acetileno">Acetileno</option>
+                                    <option value="CO2">CO2</option>
+                                    <option value="Mezcla">Mezcla</option>
+                                </select>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="ordenarTabla('codigo')">Código</th>
+                                    <th class="sortable" onclick="ordenarTabla('gas')">Gas</th>
+                                    <th class="sortable" onclick="ordenarTabla('capacidad')">Capacidad</th>
+                                    <th class="sortable" onclick="ordenarTabla('estado')">Estado</th>
+                                    <th class="sortable" onclick="ordenarTabla('cliente')">Cliente</th>
+                                    <th class="sortable" onclick="ordenarTabla('fechaSalida')">Fecha Salida</th>
+                                    <th class="sortable" onclick="ordenarTabla('dias')">Días</th>
+                                    <th class="sortable" onclick="ordenarTabla('arriendo')">Arriendo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaCilindros">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- MOVIMIENTOS -->
+                <div class="tab-content" id="movimientos">
+                    <div class="form-section">
+                        <h2>🔄 Registrar Movimiento</h2>
+                        <form id="formMovimiento">
+                            <div class="form-grid">
+                                <div class="form-group" style="position: relative;">
+                                    <label>Código Cilindro *</label>
+                                    <div style="position: relative;">
+                                        <input 
+                                            type="text" 
+                                            id="codigoCilindroMov" 
+                                            placeholder="Seleccione o escriba para buscar..."
+                                            required
+                                            autocomplete="off"
+                                            style="padding-right: 40px; width: 100%;">
+                                        <button type="button" id="btnDropdownCilindros" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; color: #667eea; padding: 5px;">▼</button>
+                                    </div>
+                                    <div id="sugerenciasCilindros" style="position: absolute; background: white; border: 2px solid #667eea; border-radius: 10px; max-height: 300px; overflow-y: auto; width: 100%; display: none; z-index: 1000; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3); margin-top: 5px; top: 100%;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tipo de Movimiento *</label>
+                                    <select id="tipoMovimiento" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="Salida a Cliente">Salida a Cliente</option>
+                                        <option value="Retorno de Cliente">Retorno de Cliente</option>
+                                        <option value="Envio a CGP">Envío a CGP</option>
+                                        <option value="Retorno de CGP">Retorno de CGP</option>
+                                        <option value="Envio a Messer">Envío a Messer</option>
+                                        <option value="Retorno de Messer">Retorno de Messer</option>
+                                        <option value="Envio a Sumind">Envío a Sumind</option>
+                                        <option value="Retorno de Sumind">Retorno de Sumind</option>
+                                        <option value="En Llenado">En Llenado</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Observaciones</label>
+                                    <input type="text" id="observaciones" placeholder="Notas opcionales...">
+                                </div>
+                            </div>
+                            <div class="form-grid" id="clienteGroup" style="display: none; margin-top: 15px;">
+                                <div class="form-group">
+                                    <label>Cliente *</label>
+                                    <select id="clienteMovimiento">
+                                        <option value="">Seleccionar cliente...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <br>
+                            <button type="submit" class="btn btn-primary">✅ Registrar Movimiento</button>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h2>📜 Historial de Movimientos</h2>
+                            <input type="text" class="search-box" id="searchMovimientos" placeholder="🔍 Buscar movimientos...">
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('fecha')">Fecha/Hora</th>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('cilindro')">Cilindro</th>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('tipo')">Movimiento</th>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('destino')">Cliente/Destino</th>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('observaciones')">Observaciones</th>
+                                    <th class="sortable" onclick="ordenarTablaMovimientos('usuario')">Usuario</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaMovimientos">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CLIENTES -->
+                <div class="tab-content" id="clientes">
+                    <div class="form-section">
+                        <h2>➕ Registrar Nuevo Cliente</h2>
+                        <form id="formCliente">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nombre/Razón Social *</label>
+                                    <input type="text" id="nombreCliente" required placeholder="Ej: Industrias XYZ">
+                                </div>
+                                <div class="form-group">
+                                    <label>NIT/Documento *</label>
+                                    <input type="text" id="nitCliente" required placeholder="Ej: 900123456-1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Contacto</label>
+                                    <input type="text" id="contactoCliente" placeholder="Nombre contacto">
+                                </div>
+                                <div class="form-group">
+                                    <label>Teléfono</label>
+                                    <input type="tel" id="telefonoCliente" placeholder="Ej: 3001234567">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="emailCliente" placeholder="cliente@ejemplo.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>Dirección</label>
+                                    <input type="text" id="direccionCliente" placeholder="Dirección completa">
+                                </div>
+                            </div>
+                            <br>
+                            <button type="submit" class="btn btn-primary">✅ Registrar Cliente</button>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h2>👥 Lista de Clientes (<span id="countClientes">0</span>)</h2>
+                            <input type="text" class="search-box" id="searchClientes" placeholder="🔍 Buscar cliente...">
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="ordenarTablaClientes('nombre')">Cliente</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('nit')">NIT/Doc</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('contacto')">Contacto</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('telefono')">Teléfono</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('cilindros')">Cilindros</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('dias')">Días Promedio</th>
+                                    <th class="sortable" onclick="ordenarTablaClientes('arriendo')">Arriendo Pendiente</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaClientes">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REPORTES -->
+                <div class="tab-content" id="reportes">
+                    <div class="form-section">
+                        <h2>📊 Generar Reportes</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Tipo de Reporte</label>
+                                <select id="tipoReporte">
+                                    <option value="arriendo">Reporte de Arriendo</option>
+                                    <option value="inventario">Inventario Completo</option>
+                                    <option value="movimientos">Movimientos por Período</option>
+                                    <option value="cliente">Por Cliente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha Inicio</label>
+                                <input type="date" id="fechaInicio">
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha Fin</label>
+                                <input type="date" id="fechaFin">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end; gap: 10px;">
+                                <button class="btn btn-success" onclick="exportarExcelCompleto()">📥 Excel Completo</button>
+                                <button class="btn btn-primary" onclick="exportarParaMekano()">📊 Excel Mekano</button>
+                                <button class="btn btn-warning" onclick="exportarBackup()">💾 Backup JSON</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h2>💰 Vista Previa: Arriendo Actual</h2>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('cliente')">Cliente</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('cilindro')">Cilindro</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('gas')">Gas</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('dias')">Días Alquilado</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('diasCobro')">Días Cobro</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('valor')">Valor Arriendo</th>
+                                    <th class="sortable" onclick="ordenarTablaArriendo('estado')">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaArriendo">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- IMPORTAR -->
+                <div class="tab-content" id="importar">
+                    <div class="form-section">
+                        <h2>📥 Importar Datos desde Excel</h2>
+                        <p style="margin-bottom: 20px; color: #6c757d;">Importa tu inventario completo desde un archivo Excel. El sistema extraerá automáticamente cilindros, clientes y movimientos.</p>
+                        
+                        <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                            <input type="file" id="importExcel" accept=".xlsx,.xls" style="display: none;">
+                            <button type="button" class="btn btn-success" onclick="document.getElementById('importExcel').click()">
+                                📂 Seleccionar Archivo Excel
+                            </button>
+                            <button type="button" class="btn btn-warning" onclick="limpiarTodosLosDatos()" style="background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);">
+                                🗑️ Limpiar Todos los Datos
+                            </button>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>ℹ️ Instrucciones:</strong>
+                            <ul style="margin: 10px 0 0 20px;">
+                                <li>El Excel debe contener las columnas de cilindros con su información</li>
+                                <li>Se extraerán automáticamente los clientes del historial</li>
+                                <li>Se calcularán fechas y estados basados en el historial real</li>
+                                <li>Los datos existentes NO se borrarán, solo se agregarán nuevos</li>
+                            </ul>
+                        </div>
+
+                        <div id="importProgress" style="display: none;">
+                            <h3>Importando...</h3>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                            </div>
+                            <p id="importStatus" style="margin-top: 10px;"></p>
+                        </div>
+                    </div>
+
+                    <div id="importResult" style="display: none;">
+                        <div class="form-section">
+                            <h2>✅ Resultado de la Importación</h2>
+                            <div id="importSummary"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA CLIENTE -->
+        <div id="clientView" style="display: none;">
+            <div class="content">
+                <div class="client-view">
+                    <h2>👥 Portal de Cliente</h2>
+                    <p>Consulte el estado de sus cilindros alquilados</p>
+                    <div class="client-stats" id="clientStats" style="display: none;">
+                        <div class="client-stat-item">
+                            <div class="label">Cilindros</div>
+                            <div class="value" id="clientCilindros">0</div>
+                        </div>
+                        <div class="client-stat-item">
+                            <div class="label">Días Promedio</div>
+                            <div class="value" id="clientDias">0</div>
+                        </div>
+                        <div class="client-stat-item">
+                            <div class="label">Arriendo</div>
+                            <div class="value" id="clientArriendo" style="font-size: 18px;">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>🔍 Seleccione su Empresa</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <select id="clienteSelector" class="filter-select" style="width: 100%; padding: 15px;">
+                                <option value="">Seleccionar cliente...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="datosClienteSection" style="display: none;">
+                    <div class="form-section">
+                        <h2>📋 Datos de la Empresa</h2>
+                        <div id="datosClienteContenido" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                        </div>
+                        <div class="alert alert-info" style="margin-top: 20px;">
+                            ℹ️ <strong>¿Necesitas actualizar tus datos?</strong> Contacta al administrador de SIG para modificar tu información de contacto.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>🔵 Mis Cilindros</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="ordenarTablaCliente('codigo')">Código</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('gas')">Tipo de Gas</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('capacidad')">Capacidad</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('dias')">Días de Uso</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('fechaSalida')">Fecha Salida</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('costo')">Costo Arriendo</th>
+                                <th class="sortable" onclick="ordenarTablaCliente('estado')">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCilindrosCliente">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE CILINDRO -->
+    <div class="modal" id="modalDetalle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 Detalle del Cilindro</h2>
+                <button class="close-modal" onclick="cerrarModal()">&times;</button>
+            </div>
+            <div id="detalleContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR CLIENTE -->
+    <div class="modal" id="modalEditarCliente">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Cliente</h2>
+                <button class="close-modal" onclick="cerrarModalCliente()">&times;</button>
+            </div>
+            <form id="formEditarCliente">
+                <input type="hidden" id="editClienteId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nombre/Razón Social *</label>
+                        <input type="text" id="editNombreCliente" required>
+                    </div>
+                    <div class="form-group">
+                        <label>NIT/Documento</label>
+                        <input type="text" id="editNitCliente">
+                    </div>
+                    <div class="form-group">
+                        <label>Contacto</label>
+                        <input type="text" id="editContactoCliente">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="editTelefonoCliente">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editEmailCliente">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <input type="text" id="editDireccionCliente">
+                    </div>
+                </div>
+                <br>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">✅ Guardar Cambios</button>
+                    <button type="button" class="btn btn-warning" onclick="cerrarModalCliente()">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL MOVIMIENTO RÁPIDO -->
+    <div class="modal" id="modalMovimientoRapido">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔄 Mover Cilindro</h2>
+                <button class="close-modal" onclick="cerrarModalMovimiento()">&times;</button>
+            </div>
+            <div id="infoCilindroMovimiento" style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            </div>
+            <form id="formMovimientoRapido">
+                <input type="hidden" id="codigoCilindroRapido">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tipo de Movimiento *</label>
+                        <select id="tipoMovimientoRapido" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Salida a Cliente">Salida a Cliente</option>
+                            <option value="Retorno de Cliente">Retorno de Cliente</option>
+                            <option value="Envio a CGP">Envío a CGP</option>
+                            <option value="Retorno de CGP">Retorno de CGP</option>
+                            <option value="Envio a Messer">Envío a Messer</option>
+                            <option value="Retorno de Messer">Retorno de Messer</option>
+                            <option value="Envio a Sumind">Envío a Sumind</option>
+                            <option value="Retorno de Sumind">Retorno de Sumind</option>
+                            <option value="En Llenado">En Llenado</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="clienteGroupRapido" style="display: none;">
+                        <label>Cliente *</label>
+                        <select id="clienteMovimientoRapido">
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Observaciones</label>
+                        <textarea id="observacionesRapido" rows="3" style="width: 100%; padding: 12px; border: 2px solid #dee2e6; border-radius: 10px; font-family: inherit; font-size: 14px;"></textarea>
+                    </div>
+                </div>
+                <br>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">✅ Registrar Movimiento</button>
+                    <button type="button" class="btn btn-warning" onclick="cerrarModalMovimiento()">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SheetJS para leer Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        // ==================== SISTEMA DE ALMACENAMIENTO ====================
+        class Storage {
+            static get(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            static set(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            static init() {
+                if (!this.get('cilindros')) this.set('cilindros', []);
+                if (!this.get('movimientos')) this.set('movimientos', []);
+                if (!this.get('clientes')) this.set('clientes', []);
+            }
+        }
+
+        Storage.init();
+        
+        // LIMPIAR DATOS AL CARGAR (comentar estas líneas después de la primera carga)
+        // Storage.set('cilindros', []);
+        // Storage.set('movimientos', []);
+        // Storage.set('clientes', []);
+
+        // ==================== FUNCIONES DE CÁLCULO ====================
+        function calcularDiasAlquiler(fechaSalida) {
+            if (!fechaSalida) return 0;
+            const inicio = new Date(fechaSalida);
+            const hoy = new Date();
+            const diff = hoy - inicio;
+            return Math.floor(diff / (1000 * 60 * 60 * 24));
+        }
+
+        function calcularArriendo(dias) {
+            const diasCobro = Math.max(0, dias - 90);
+            return diasCobro * 1000;
+        }
+
+        function calcularArriendoCliente(clienteNombre) {
+            const cilindros = Storage.get('cilindros');
+            const cilindrosCliente = cilindros.filter(c => c.clienteActual === clienteNombre);
+            
+            return cilindrosCliente.reduce((total, c) => {
+                if (!c.fechaSalidaCliente) return total;
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                return total + calcularArriendo(dias);
+            }, 0);
+        }
+
+        function calcularDiasPromedioCliente(clienteNombre) {
+            const cilindros = Storage.get('cilindros');
+            const cilindrosCliente = cilindros.filter(c => c.clienteActual === clienteNombre && c.fechaSalidaCliente);
+            
+            if (cilindrosCliente.length === 0) return 0;
+            
+            const totalDias = cilindrosCliente.reduce((sum, c) => {
+                return sum + calcularDiasAlquiler(c.fechaSalidaCliente);
+            }, 0);
+            
+            return Math.round(totalDias / cilindrosCliente.length);
+        }
+
+        // ==================== NAVEGACIÓN ====================
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                // Actualizar datos según pestaña
+                const tabName = tab.dataset.tab;
+                if (tabName === 'dashboard') actualizarDashboard();
+                if (tabName === 'cilindros') cargarTablaCilindros();
+                if (tabName === 'clientes') cargarTablaClientes();
+                if (tabName === 'reportes') actualizarTablaArriendo();
+                if (tabName === 'movimientos') cargarTablaMovimientos();
+            });
+        });
+
+        // Cambio de vista
+        document.getElementById('roleSelector').addEventListener('change', (e) => {
+            const role = e.target.value;
+            if (role === 'client') {
+                document.getElementById('adminView').style.display = 'none';
+                document.getElementById('clientView').style.display = 'block';
+                cargarClientesSelector();
+            } else {
+                document.getElementById('adminView').style.display = 'block';
+                document.getElementById('clientView').style.display = 'none';
+                actualizarDashboard();
+            }
+        });
+
+        // ==================== DASHBOARD DINÁMICO ====================
+        function actualizarDashboard() {
+            const cilindros = Storage.get('cilindros');
+            const movimientos = Storage.get('movimientos');
+            
+            // Total cilindros
+            document.getElementById('totalCilindros').textContent = cilindros.length;
+            
+            // Contar por propietario
+            const propios = cilindros.filter(c => c.propietario === 'SIG').length;
+            const messer = cilindros.filter(c => c.propietario === 'Messer').length;
+            document.getElementById('totalCilindrosDesc').textContent = `${propios} propios + ${messer} Messer`;
+            
+            // Cilindros en clientes
+            const enClientes = cilindros.filter(c => c.clienteActual !== null && c.clienteActual !== '').length;
+            document.getElementById('enClientes').textContent = enClientes;
+            
+            // Disponibles (En SIG)
+            const disponibles = cilindros.filter(c => c.estado === 'En SIG').length;
+            document.getElementById('disponibles').textContent = disponibles;
+            
+            // En llenado
+            const enLlenado = cilindros.filter(c => 
+                c.estado.includes('Sumind') || 
+                c.estado.includes('CGP') || 
+                c.estado.includes('Llenado') || 
+                c.estado.includes('Messer')
+            ).length;
+            document.getElementById('enLlenado').textContent = enLlenado;
+            
+            // Alertas de arriendo (más de 90 días)
+            const alertas = cilindros.filter(c => {
+                if (!c.fechaSalidaCliente) return false;
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                return dias > 90;
+            });
+            document.getElementById('alertaArriendo').textContent = alertas.length;
+            
+            // Arriendo total
+            const arriendoTotal = cilindros.reduce((total, c) => {
+                if (!c.fechaSalidaCliente) return total;
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                return total + calcularArriendo(dias);
+            }, 0);
+            document.getElementById('arriendoTotal').textContent = `$${arriendoTotal.toLocaleString('es-CO')}`;
+            
+            // Mostrar alertas
+            mostrarAlertas(alertas);
+            
+            // Próximos a vencimiento (60-90 días)
+            const proximos = cilindros.filter(c => {
+                if (!c.fechaSalidaCliente) return false;
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                return dias >= 60 && dias <= 90;
+            });
+            mostrarProximos(proximos);
+            
+            // Pruebas hidrostáticas
+            mostrarPruebasHidrostaticas();
+            
+            // Estadísticas de gas
+            mostrarEstadisticasGas();
+            
+            // Top clientes
+            mostrarTopClientes();
+        }
+
+        function mostrarAlertas(alertas) {
+            const container = document.getElementById('alertasContainer');
+            const clientes = Storage.get('clientes');
+            
+            if (alertas.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">✅ No hay cilindros con arriendo pendiente mayor a 90 días</div>';
+                return;
+            }
+            
+            // Ordenar por días descendente (más días primero)
+            const alertasOrdenadas = alertas.sort((a, b) => {
+                const diasA = calcularDiasAlquiler(a.fechaSalidaCliente);
+                const diasB = calcularDiasAlquiler(b.fechaSalidaCliente);
+                return diasB - diasA;
+            });
+            
+            container.innerHTML = alertasOrdenadas.map(c => {
+                const cliente = clientes.find(cl => cl.nombre === c.clienteActual) || { nombre: c.clienteActual || 'N/A' };
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                const diasCobro = dias - 90;
+                const costo = calcularArriendo(dias);
+                
+                return `
+                    <div class="alert alert-danger">
+                        <strong>🚨 ${c.codigo}</strong> - ${c.tipoGas} ${c.capacidad}<br>
+                        Cliente: ${cliente.nombre} | 
+                        <strong>${dias} días</strong> alquilado (${diasCobro} días de cobro) | 
+                        Arriendo: <strong>$${costo.toLocaleString('es-CO')}</strong>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mostrarProximos(proximos) {
+            const container = document.getElementById('proximosContainer');
+            const clientes = Storage.get('clientes');
+            
+            if (proximos.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">ℹ️ No hay cilindros próximos a cumplir 90 días</div>';
+                return;
+            }
+            
+            container.innerHTML = proximos.map(c => {
+                const cliente = clientes.find(cl => cl.nombre === c.clienteActual) || { nombre: c.clienteActual || 'N/A' };
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                const diasRestantes = 90 - dias;
+                
+                return `
+                    <div class="alert alert-warning">
+                        <strong>⚠️ ${c.codigo}</strong> - ${c.tipoGas} ${c.capacidad}<br>
+                        Cliente: ${cliente.nombre} | 
+                        <strong>${dias} días</strong> alquilado | 
+                        <strong>${diasRestantes} días</strong> para empezar cobro
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mostrarTopClientes() {
+            const cilindros = Storage.get('cilindros');
+            const clientes = Storage.get('clientes');
+            const tbody = document.getElementById('topClientes');
+            
+            // Agrupar por cliente
+            const clientesData = {};
+            cilindros.forEach(c => {
+                if (c.clienteActual) {
+                    if (!clientesData[c.clienteActual]) {
+                        clientesData[c.clienteActual] = {
+                            nombre: c.clienteActual,
+                            cilindros: 0,
+                            totalDias: 0,
+                            arriendo: 0
+                        };
+                    }
+                    clientesData[c.clienteActual].cilindros++;
+                    if (c.fechaSalidaCliente) {
+                        const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                        clientesData[c.clienteActual].totalDias += dias;
+                        clientesData[c.clienteActual].arriendo += calcularArriendo(dias);
+                    }
+                }
+            });
+            
+            // Ordenar por cantidad de cilindros
+            const top = Object.values(clientesData)
+                .sort((a, b) => b.cilindros - a.cilindros)
+                .slice(0, 10);
+            
+            if (top.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #6c757d;">No hay clientes con cilindros</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = top.map((c, i) => {
+                const diasPromedio = c.cilindros > 0 ? Math.round(c.totalDias / c.cilindros) : 0;
+                return `
+                    <tr>
+                        <td><strong>${i + 1}</strong></td>
+                        <td><strong>${c.nombre}</strong></td>
+                        <td>${c.cilindros}</td>
+                        <td>${diasPromedio} días</td>
+                        <td><strong>$${c.arriendo.toLocaleString('es-CO')}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== FORMULARIOS ====================
+        // Formulario Cilindro
+        document.getElementById('clienteInicialCilindro').addEventListener('change', (e) => {
+            const fechaSalidaGroup = document.getElementById('fechaSalidaGroup');
+            if (e.target.value) {
+                fechaSalidaGroup.style.display = 'block';
+                document.getElementById('fechaSalidaInicial').required = true;
+            } else {
+                fechaSalidaGroup.style.display = 'none';
+                document.getElementById('fechaSalidaInicial').required = false;
+                document.getElementById('fechaSalidaInicial').value = '';
+            }
+        });
+
+        document.getElementById('formCilindro').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const clienteInicial = document.getElementById('clienteInicialCilindro').value;
+            const fechaSalida = document.getElementById('fechaSalidaInicial').value;
+            const fechaRegistro = document.getElementById('fechaRegistro').value || new Date().toISOString().split('T')[0];
+            
+            let estado = document.getElementById('estadoInicial').value;
+            if (clienteInicial) {
+                estado = `En Cliente - ${clienteInicial}`;
+            }
+            
+            const cilindro = {
+                id: Date.now(),
+                codigo: document.getElementById('codigoCilindro').value.trim(),
+                propietario: document.getElementById('propietarioCilindro').value,
+                tipoGas: document.getElementById('tipoGas').value,
+                capacidad: document.getElementById('capacidad').value,
+                estado: estado,
+                pruebaHidrostatica: document.getElementById('pruebaHidrostatica').value,
+                fechaRegistro: fechaRegistro + 'T00:00:00',
+                ultimaActualizacion: new Date().toISOString(),
+                clienteActual: clienteInicial || null,
+                fechaSalidaCliente: fechaSalida || null,
+                numeroSerie: document.getElementById('numeroSerie').value || ''
+            };
+
+            const cilindros = Storage.get('cilindros');
+            
+            if (cilindros.find(c => c.codigo === cilindro.codigo)) {
+                alert('⚠️ Ya existe un cilindro con ese código');
+                return;
+            }
+
+            cilindros.push(cilindro);
+            Storage.set('cilindros', cilindros);
+
+            registrarMovimientoInterno(
+                cilindro.codigo, 
+                'Registro Manual', 
+                cilindro.estado,
+                clienteInicial,
+                `Registrado manualmente${clienteInicial ? ' con cliente' : ''}`
+            );
+
+            alert('✅ Cilindro registrado exitosamente');
+            e.target.reset();
+            document.getElementById('fechaSalidaGroup').style.display = 'none';
+            cargarTablaCilindros();
+            actualizarDashboard();
+            cargarOpcionesCilindros();
+        });
+
+        // Formulario Movimiento
+        document.getElementById('formMovimiento').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const codigoCilindro = document.getElementById('codigoCilindroMov').value;
+            const tipoMovimiento = document.getElementById('tipoMovimiento').value;
+            const clienteNombre = document.getElementById('clienteMovimiento').value;
+            const observaciones = document.getElementById('observaciones').value;
+
+            const cilindros = Storage.get('cilindros');
+            const cilindroIndex = cilindros.findIndex(c => c.codigo === codigoCilindro);
+
+            if (cilindroIndex === -1) {
+                alert('⚠️ Cilindro no encontrado: ' + codigoCilindro);
+                return;
+            }
+
+            let nuevoEstado = '';
+            let cliente = null;
+
+            switch(tipoMovimiento) {
+                case 'Salida a Cliente':
+                    if (!clienteNombre) {
+                        alert('⚠️ Debe seleccionar un cliente');
+                        return;
+                    }
+                    nuevoEstado = `En Cliente - ${clienteNombre}`;
+                    cilindros[cilindroIndex].clienteActual = clienteNombre;
+                    cilindros[cilindroIndex].fechaSalidaCliente = new Date().toISOString().split('T')[0];
+                    cliente = clienteNombre;
+                    break;
+                case 'Retorno de Cliente':
+                    nuevoEstado = 'En SIG';
+                    cilindros[cilindroIndex].clienteActual = null;
+                    cilindros[cilindroIndex].fechaSalidaCliente = null;
+                    break;
+                case 'Envio a CGP':
+                    nuevoEstado = 'En CGP';
+                    break;
+                case 'Retorno de CGP':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'Envio a Messer':
+                    nuevoEstado = 'En Messer';
+                    break;
+                case 'Retorno de Messer':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'Envio a Sumind':
+                    nuevoEstado = 'En Sumind';
+                    break;
+                case 'Retorno de Sumind':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'En Llenado':
+                    nuevoEstado = 'En Llenado';
+                    break;
+            }
+
+            cilindros[cilindroIndex].estado = nuevoEstado;
+            cilindros[cilindroIndex].ultimaActualizacion = new Date().toISOString();
+
+            Storage.set('cilindros', cilindros);
+            registrarMovimientoInterno(codigoCilindro, tipoMovimiento, nuevoEstado, cliente, observaciones);
+
+            alert('✅ Movimiento registrado exitosamente');
+            e.target.reset();
+            document.getElementById('clienteGroup').style.display = 'none';
+            cargarTablaMovimientos();
+            cargarTablaCilindros();
+            actualizarDashboard();
+        });
+
+        document.getElementById('tipoMovimiento').addEventListener('change', (e) => {
+            const clienteGroup = document.getElementById('clienteGroup');
+            if (e.target.value === 'Salida a Cliente') {
+                clienteGroup.style.display = 'block';
+                document.getElementById('clienteMovimiento').required = true;
+            } else {
+                clienteGroup.style.display = 'none';
+                document.getElementById('clienteMovimiento').required = false;
+            }
+        });
+
+        // Formulario Cliente
+        document.getElementById('formCliente').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const cliente = {
+                id: Date.now(),
+                nombre: document.getElementById('nombreCliente').value,
+                nit: document.getElementById('nitCliente').value,
+                contacto: document.getElementById('contactoCliente').value,
+                telefono: document.getElementById('telefonoCliente').value,
+                email: document.getElementById('emailCliente').value,
+                direccion: document.getElementById('direccionCliente').value,
+                fechaRegistro: new Date().toISOString()
+            };
+
+            const clientes = Storage.get('clientes');
+            clientes.push(cliente);
+            Storage.set('clientes', clientes);
+
+            alert('✅ Cliente registrado exitosamente');
+            e.target.reset();
+            cargarTablaClientes();
+            cargarOpcionesClientes();
+        });
+
+        // ==================== FUNCIONES AUXILIARES ====================
+        function registrarMovimientoInterno(codigoCilindro, tipo, nuevoEstado, cliente = null, observaciones = '') {
+            const movimientos = Storage.get('movimientos');
+            const movimiento = {
+                id: Date.now(),
+                codigoCilindro,
+                tipo,
+                nuevoEstado,
+                cliente,
+                observaciones,
+                fecha: new Date().toISOString(),
+                usuario: document.getElementById('roleSelector').value
+            };
+            movimientos.push(movimiento);
+            Storage.set('movimientos', movimientos);
+        }
+
+        let ordenActual = { columna: 'dias', direccion: 'desc' };
+        let ordenClientes = { columna: 'arriendo', direccion: 'desc' };
+        let ordenMovimientos = { columna: 'fecha', direccion: 'desc' };
+        let ordenArriendo = { columna: 'valor', direccion: 'desc' };
+        let ordenVistaCliente = { columna: 'dias', direccion: 'desc' };
+
+        function ordenarTabla(columna) {
+            if (ordenActual.columna === columna) {
+                ordenActual.direccion = ordenActual.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenActual.columna = columna;
+                ordenActual.direccion = 'desc';
+            }
+            cargarTablaCilindros();
+        }
+
+        function ordenarTablaClientes(columna) {
+            if (ordenClientes.columna === columna) {
+                ordenClientes.direccion = ordenClientes.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenClientes.columna = columna;
+                ordenClientes.direccion = 'desc';
+            }
+            cargarTablaClientes();
+        }
+
+        function ordenarTablaMovimientos(columna) {
+            if (ordenMovimientos.columna === columna) {
+                ordenMovimientos.direccion = ordenMovimientos.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenMovimientos.columna = columna;
+                ordenMovimientos.direccion = 'desc';
+            }
+            cargarTablaMovimientos();
+        }
+
+        function ordenarTablaArriendo(columna) {
+            if (ordenArriendo.columna === columna) {
+                ordenArriendo.direccion = ordenArriendo.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenArriendo.columna = columna;
+                ordenArriendo.direccion = 'desc';
+            }
+            actualizarTablaArriendo();
+        }
+
+        function ordenarTablaCliente(columna) {
+            if (ordenVistaCliente.columna === columna) {
+                ordenVistaCliente.direccion = ordenVistaCliente.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenVistaCliente.columna = columna;
+                ordenVistaCliente.direccion = 'desc';
+            }
+            // Recargar la tabla del cliente actual
+            const clienteSelector = document.getElementById('clienteSelector');
+            if (clienteSelector.value) {
+                cargarCilindrosCliente(clienteSelector.value);
+            }
+        }
+
+        function cargarTablaCilindros() {
+            let cilindros = Storage.get('cilindros');
+            const tbody = document.getElementById('tablaCilindros');
+            document.getElementById('countCilindros').textContent = cilindros.length;
+
+            if (cilindros.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 30px; color: #6c757d;">No hay cilindros registrados. Usa la pestaña "Importar" para cargar datos.</td></tr>';
+                return;
+            }
+
+            // Ordenar según columna actual
+            cilindros = [...cilindros].sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(ordenActual.columna) {
+                    case 'codigo':
+                        valorA = a.codigo;
+                        valorB = b.codigo;
+                        break;
+                    case 'gas':
+                        valorA = a.tipoGas;
+                        valorB = b.tipoGas;
+                        break;
+                    case 'capacidad':
+                        valorA = parseFloat(a.capacidad);
+                        valorB = parseFloat(b.capacidad);
+                        break;
+                    case 'estado':
+                        valorA = a.estado;
+                        valorB = b.estado;
+                        break;
+                    case 'cliente':
+                        valorA = a.clienteActual || '';
+                        valorB = b.clienteActual || '';
+                        break;
+                    case 'fechaSalida':
+                        valorA = a.fechaSalidaCliente || '0000-00-00';
+                        valorB = b.fechaSalidaCliente || '0000-00-00';
+                        break;
+                    case 'dias':
+                        valorA = a.fechaSalidaCliente ? calcularDiasAlquiler(a.fechaSalidaCliente) : 0;
+                        valorB = b.fechaSalidaCliente ? calcularDiasAlquiler(b.fechaSalidaCliente) : 0;
+                        break;
+                    case 'arriendo':
+                        valorA = a.fechaSalidaCliente ? calcularArriendo(calcularDiasAlquiler(a.fechaSalidaCliente)) : 0;
+                        valorB = b.fechaSalidaCliente ? calcularArriendo(calcularDiasAlquiler(b.fechaSalidaCliente)) : 0;
+                        break;
+                    default:
+                        valorA = a.codigo;
+                        valorB = b.codigo;
+                }
+                
+                if (ordenActual.direccion === 'asc') {
+                    return valorA > valorB ? 1 : -1;
+                } else {
+                    return valorA < valorB ? 1 : -1;
+                }
+            });
+
+            tbody.innerHTML = cilindros.map(c => {
+                const dias = c.fechaSalidaCliente ? calcularDiasAlquiler(c.fechaSalidaCliente) : 0;
+                const arriendo = calcularArriendo(dias);
+                const estadoBadge = getEstadoBadge(c.estado);
+                
+                // Indicador visual de arriendo alto
+                let colorArriendo = '';
+                let iconoArriendo = '';
+                if (arriendo > 100000) {
+                    colorArriendo = 'style="color: #f5576c; font-weight: bold;"';
+                    iconoArriendo = '🔥';
+                } else if (arriendo > 50000) {
+                    colorArriendo = 'style="color: #ffc107; font-weight: bold;"';
+                    iconoArriendo = '⚠️';
+                }
+                
+                return `
+                    <tr ${arriendo > 100000 ? 'style="background: #fff5f5;"' : ''}>
+                        <td><strong>${c.codigo}</strong></td>
+                        <td>${c.tipoGas}</td>
+                        <td>${c.capacidad}</td>
+                        <td><span class="badge badge-${estadoBadge}">${c.estado}</span></td>
+                        <td>${c.clienteActual || '-'}</td>
+                        <td>${c.fechaSalidaCliente || '-'}</td>
+                        <td ${dias > 90 ? 'style="color: #f5576c; font-weight: bold;"' : ''}>${dias > 0 ? dias + ' días' : '-'}</td>
+                        <td ${colorArriendo}>${arriendo > 0 ? iconoArriendo + ' $' + arriendo.toLocaleString('es-CO') : '-'}</td>
+                        <td>
+                            <button class="action-btn view" onclick="verDetalle('${c.codigo}')">👁️ Ver</button>
+                            <button class="action-btn move" onclick="moverCilindro('${c.codigo}')">🔄 Mover</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function cargarTablaMovimientos() {
+            let movimientos = Storage.get('movimientos');
+            const tbody = document.getElementById('tablaMovimientos');
+
+            if (movimientos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: #6c757d;">No hay movimientos</td></tr>';
+                return;
+            }
+
+            // Ordenar según columna actual
+            movimientos.sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(ordenMovimientos.columna) {
+                    case 'fecha': valorA = new Date(a.fecha); valorB = new Date(b.fecha); break;
+                    case 'cilindro': valorA = a.codigoCilindro; valorB = b.codigoCilindro; break;
+                    case 'tipo': valorA = a.tipo; valorB = b.tipo; break;
+                    case 'destino': valorA = a.cliente || a.nuevoEstado; valorB = b.cliente || b.nuevoEstado; break;
+                    case 'observaciones': valorA = a.observaciones || ''; valorB = b.observaciones || ''; break;
+                    case 'usuario': valorA = a.usuario; valorB = b.usuario; break;
+                    default: valorA = new Date(a.fecha); valorB = new Date(b.fecha);
+                }
+                
+                if (ordenMovimientos.direccion === 'asc') {
+                    return valorA > valorB ? 1 : -1;
+                } else {
+                    return valorA < valorB ? 1 : -1;
+                }
+            });
+
+            tbody.innerHTML = movimientos.slice(0, 100).map(m => {
+                return `
+                    <tr>
+                        <td>${formatearFechaHora(m.fecha)}</td>
+                        <td><strong>${m.codigoCilindro}</strong></td>
+                        <td>${m.tipo}</td>
+                        <td>${m.cliente || m.nuevoEstado}</td>
+                        <td>${m.observaciones || '-'}</td>
+                        <td>${m.usuario}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function cargarTablaClientes() {
+            let clientes = Storage.get('clientes');
+            const cilindros = Storage.get('cilindros');
+            const tbody = document.getElementById('tablaClientes');
+            document.getElementById('countClientes').textContent = clientes.length;
+
+            if (clientes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 30px; color: #6c757d;">No hay clientes registrados</td></tr>';
+                return;
+            }
+
+            // Calcular datos
+            const clientesConDatos = clientes.map(cliente => {
+                const cilindrosCliente = cilindros.filter(c => c.clienteActual === cliente.nombre);
+                const arriendo = calcularArriendoCliente(cliente.nombre);
+                const diasProm = calcularDiasPromedioCliente(cliente.nombre);
+                
+                return {
+                    ...cliente,
+                    cantidadCilindros: cilindrosCliente.length,
+                    arriendo: arriendo,
+                    diasPromedio: diasProm
+                };
+            });
+
+            // Ordenar
+            clientesConDatos.sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(ordenClientes.columna) {
+                    case 'nombre': valorA = a.nombre; valorB = b.nombre; break;
+                    case 'nit': valorA = a.nit || ''; valorB = b.nit || ''; break;
+                    case 'contacto': valorA = a.contacto || ''; valorB = b.contacto || ''; break;
+                    case 'telefono': valorA = a.telefono || ''; valorB = b.telefono || ''; break;
+                    case 'cilindros': valorA = a.cantidadCilindros; valorB = b.cantidadCilindros; break;
+                    case 'dias': valorA = a.diasPromedio; valorB = b.diasPromedio; break;
+                    case 'arriendo': valorA = a.arriendo; valorB = b.arriendo; break;
+                    default: valorA = a.arriendo; valorB = b.arriendo;
+                }
+                
+                if (ordenClientes.direccion === 'asc') {
+                    return valorA > valorB ? 1 : -1;
+                } else {
+                    return valorA < valorB ? 1 : -1;
+                }
+            });
+
+            tbody.innerHTML = clientesConDatos.map(cliente => {
+                return `
+                    <tr>
+                        <td><strong>${cliente.nombre}</strong></td>
+                        <td>${cliente.nit || '-'}</td>
+                        <td>${cliente.contacto || '-'}</td>
+                        <td>${cliente.telefono || '-'}</td>
+                        <td>${cliente.cantidadCilindros}</td>
+                        <td>${cliente.diasPromedio} días</td>
+                        <td>$${cliente.arriendo.toLocaleString('es-CO')}</td>
+                        <td>
+                            <button class="action-btn view" onclick="verDetalleCliente('` + cliente.nombre.replace(/'/g, "\\'") + `')">👁️ Ver</button>
+                            <button class="action-btn edit" onclick="editarClientePorNombre('` + cliente.nombre.replace(/'/g, "\\'") + `')">✏️ Editar</button>
+                            <button class="action-btn" style="background: #43e97b; color: white;" onclick="generarLinkCliente('` + cliente.nombre.replace(/'/g, "\\'") + `')">🔗 Link</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function actualizarTablaArriendo() {
+            let cilindros = Storage.get('cilindros');
+            const tbody = document.getElementById('tablaArriendo');
+
+            const enArriendo = cilindros.filter(c => c.clienteActual !== null);
+
+            if (enArriendo.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px; color: #6c757d;">No hay cilindros en arriendo</td></tr>';
+                return;
+            }
+
+            // Calcular datos y ordenar
+            const arriendoConDatos = enArriendo.map(c => {
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                const diasCobro = Math.max(0, dias - 90);
+                const costo = calcularArriendo(dias);
+
+                return { ...c, dias, diasCobro, costo };
+            });
+
+            arriendoConDatos.sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(ordenArriendo.columna) {
+                    case 'cliente': valorA = a.clienteActual || ''; valorB = b.clienteActual || ''; break;
+                    case 'cilindro': valorA = a.codigo; valorB = b.codigo; break;
+                    case 'gas': valorA = a.tipoGas; valorB = b.tipoGas; break;
+                    case 'dias': valorA = a.dias; valorB = b.dias; break;
+                    case 'diasCobro': valorA = a.diasCobro; valorB = b.diasCobro; break;
+                    case 'valor': valorA = a.costo; valorB = b.costo; break;
+                    case 'estado': valorA = a.dias > 90 ? 1 : 0; valorB = b.dias > 90 ? 1 : 0; break;
+                    default: valorA = a.costo; valorB = b.costo;
+                }
+                
+                if (ordenArriendo.direccion === 'asc') {
+                    return valorA > valorB ? 1 : -1;
+                } else {
+                    return valorA < valorB ? 1 : -1;
+                }
+            });
+
+            tbody.innerHTML = arriendoConDatos.map(c => {
+                return `
+                    <tr>
+                        <td>${c.clienteActual || 'N/A'}</td>
+                        <td><strong>${c.codigo}</strong></td>
+                        <td>${c.tipoGas}</td>
+                        <td>${c.dias} días</td>
+                        <td>${c.diasCobro} días</td>
+                        <td>$${c.costo.toLocaleString('es-CO')}</td>
+                        <td>${c.dias > 90 ? '<span class="badge" style="background: #f5576c; color: white;">Cobrar</span>' : '<span class="badge" style="background: #43e97b; color: white;">Gracia</span>'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function cargarOpcionesCilindros() {
+            // Esta función ya no es necesaria con el nuevo sistema
+        }
+
+        // Sistema híbrido de búsqueda de cilindros
+        let todosLosCilindros = [];
+        
+        function actualizarListaCilindros() {
+            todosLosCilindros = Storage.get('cilindros');
+        }
+
+        function mostrarSugerenciasCilindros(filtro = '') {
+            const sugerenciasDiv = document.getElementById('sugerenciasCilindros');
+            
+            let cilindrosFiltrados = todosLosCilindros;
+            
+            if (filtro.length > 0) {
+                const busqueda = filtro.toLowerCase();
+                cilindrosFiltrados = todosLosCilindros.filter(c => 
+                    c.codigo.toLowerCase().includes(busqueda) ||
+                    c.tipoGas.toLowerCase().includes(busqueda) ||
+                    c.estado.toLowerCase().includes(busqueda) ||
+                    (c.clienteActual && c.clienteActual.toLowerCase().includes(busqueda))
+                );
+            }
+            
+            if (cilindrosFiltrados.length === 0) {
+                sugerenciasDiv.innerHTML = '<div style="padding: 15px; text-align: center; color: #6c757d;">No se encontraron cilindros</div>';
+                sugerenciasDiv.style.display = 'block';
+                return;
+            }
+            
+            // Limitar a 15 resultados
+            const resultados = cilindrosFiltrados.slice(0, 15);
+            
+            sugerenciasDiv.innerHTML = resultados.map(c => {
+                const dias = c.fechaSalidaCliente ? calcularDiasAlquiler(c.fechaSalidaCliente) : 0;
+                const estadoBadge = getEstadoBadge(c.estado);
+                
+                return `
+                    <div style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: all 0.2s;"
+                         onmouseover="this.style.background='#f8f9ff'"
+                         onmouseout="this.style.background='white'"
+                         onclick="seleccionarCilindro('${c.codigo.replace(/'/g, "\\'")}')">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="font-size: 15px; color: #2c3e50;">${c.codigo}</strong>
+                                <div style="font-size: 13px; color: #6c757d; margin-top: 3px;">
+                                    ${c.tipoGas} ${c.capacidad}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="badge badge-${estadoBadge}" style="font-size: 11px; padding: 4px 8px;">${c.estado}</span>
+                                ${c.clienteActual ? `<div style="font-size: 12px; color: #667eea; margin-top: 5px;">👤 ${c.clienteActual}${dias > 0 ? ' (' + dias + 'd)' : ''}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            sugerenciasDiv.style.display = 'block';
+        }
+
+        // Input de búsqueda
+        document.getElementById('codigoCilindroMov').addEventListener('input', (e) => {
+            actualizarListaCilindros();
+            mostrarSugerenciasCilindros(e.target.value);
+        });
+
+        // Focus - mostrar todos
+        document.getElementById('codigoCilindroMov').addEventListener('focus', (e) => {
+            actualizarListaCilindros();
+            mostrarSugerenciasCilindros(e.target.value);
+        });
+
+        // Botón dropdown - toggle
+        document.getElementById('btnDropdownCilindros').addEventListener('click', (e) => {
+            e.preventDefault();
+            const sugerenciasDiv = document.getElementById('sugerenciasCilindros');
+            const input = document.getElementById('codigoCilindroMov');
+            
+            if (sugerenciasDiv.style.display === 'block') {
+                sugerenciasDiv.style.display = 'none';
+            } else {
+                actualizarListaCilindros();
+                input.focus();
+                mostrarSugerenciasCilindros(input.value);
+            }
+        });
+
+        function seleccionarCilindro(codigo) {
+            document.getElementById('codigoCilindroMov').value = codigo;
+            document.getElementById('sugerenciasCilindros').style.display = 'none';
+        }
+
+        // Cerrar sugerencias al hacer click fuera
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#codigoCilindroMov') && 
+                !e.target.closest('#sugerenciasCilindros') && 
+                !e.target.closest('#btnDropdownCilindros')) {
+                document.getElementById('sugerenciasCilindros').style.display = 'none';
+            }
+        });
+
+        function cargarOpcionesClientes() {
+            const clientes = Storage.get('clientes');
+            const select = document.getElementById('clienteMovimiento');
+            const selectCliente = document.getElementById('clienteSelector');
+            const selectClienteInicial = document.getElementById('clienteInicialCilindro');
+            
+            const options = clientes.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+            
+            select.innerHTML = '<option value="">Seleccionar cliente...</option>' + options;
+            selectCliente.innerHTML = '<option value="">Seleccionar cliente...</option>' + options;
+            selectClienteInicial.innerHTML = '<option value="">Sin cliente</option>' + options;
+        }
+
+        function cargarClientesSelector() {
+            cargarOpcionesClientes();
+        }
+
+        function verDetalle(codigo) {
+            const cilindros = Storage.get('cilindros');
+            const movimientos = Storage.get('movimientos');
+            const clientes = Storage.get('clientes');
+            const cilindro = cilindros.find(c => c.codigo === codigo);
+
+            if (!cilindro) return;
+
+            const movimientosCilindro = movimientos.filter(m => m.codigoCilindro === codigo)
+                .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+            const dias = cilindro.fechaSalidaCliente ? calcularDiasAlquiler(cilindro.fechaSalidaCliente) : 0;
+            const arriendo = calcularArriendo(dias);
+            
+            // Información del cliente
+            const cliente = clientes.find(c => c.nombre === cilindro.clienteActual);
+            let infoCliente = '';
+            if (cliente) {
+                infoCliente = `
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <h4 style="margin-bottom: 10px;">📞 Información de Contacto</h4>
+                        <p><strong>Cliente:</strong> ${cliente.nombre}</p>
+                        ${cliente.nit ? `<p><strong>NIT:</strong> ${cliente.nit}</p>` : ''}
+                        ${cliente.contacto ? `<p><strong>Contacto:</strong> ${cliente.contacto}</p>` : ''}
+                        ${cliente.telefono ? `<p><strong>Teléfono:</strong> <a href="tel:${cliente.telefono}">${cliente.telefono}</a></p>` : ''}
+                        ${cliente.email ? `<p><strong>Email:</strong> <a href="mailto:${cliente.email}">${cliente.email}</a></p>` : ''}
+                        ${cliente.direccion ? `<p><strong>Dirección:</strong> ${cliente.direccion}</p>` : ''}
+                    </div>
+                `;
+            }
+            
+            // Información de prueba hidrostática
+            let infoPrueba = '';
+            if (cilindro.pruebaHidrostatica) {
+                const fechaPrueba = new Date(cilindro.pruebaHidrostatica);
+                const fechaVencimiento = new Date(fechaPrueba);
+                fechaVencimiento.setFullYear(fechaVencimiento.getFullYear() + 5);
+                const diasParaVencer = Math.floor((fechaVencimiento - new Date()) / (1000 * 60 * 60 * 24));
+                
+                let colorAlerta = '#43e97b';
+                let textoAlerta = 'Vigente';
+                if (diasParaVencer < 0) {
+                    colorAlerta = '#f5576c';
+                    textoAlerta = `VENCIDA hace ${Math.abs(diasParaVencer)} días`;
+                } else if (diasParaVencer <= 180) {
+                    colorAlerta = '#ffd93d';
+                    textoAlerta = `Vence en ${diasParaVencer} días`;
+                }
+                
+                infoPrueba = `
+                    <p><strong>Última Prueba Hidrostática:</strong> ${cilindro.pruebaHidrostatica}</p>
+                    <p><strong>Vencimiento:</strong> ${fechaVencimiento.toISOString().split('T')[0]}</p>
+                    <p style="color: ${colorAlerta}; font-weight: bold;">Estado: ${textoAlerta}</p>
+                `;
+            }
+
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h3>${cilindro.codigo}</h3>
+                    <p><strong>Propietario:</strong> ${cilindro.propietario}</p>
+                    <p><strong>Tipo de Gas:</strong> ${cilindro.tipoGas}</p>
+                    <p><strong>Capacidad:</strong> ${cilindro.capacidad}</p>
+                    <p><strong>Estado:</strong> ${cilindro.estado}</p>
+                    ${cilindro.numeroSerie ? `<p><strong>Número de Serie:</strong> ${cilindro.numeroSerie}</p>` : ''}
+                    <p><strong>Fecha Registro:</strong> ${formatearFecha(cilindro.fechaRegistro)}</p>
+                    ${infoPrueba}
+                </div>
+                
+                ${cilindro.clienteActual ? `
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 10px; margin: 15px 0; border-left: 4px solid #ffc107;">
+                        <h4 style="margin-bottom: 10px;">💰 Información de Arriendo</h4>
+                        <p><strong>Fecha Salida:</strong> ${cilindro.fechaSalidaCliente} (${dias} días)</p>
+                        ${dias > 90 ? `
+                            <p><strong>Días de Cobro:</strong> ${dias - 90} días</p>
+                            <p><strong>Arriendo Acumulado:</strong> <span style="font-size: 20px; color: #f5576c; font-weight: bold;">$${arriendo.toLocaleString('es-CO')}</span></p>
+                        ` : `
+                            <p style="color: #43e97b; font-weight: bold;">✅ Período de gracia (${90 - dias} días restantes)</p>
+                        `}
+                    </div>
+                    ${infoCliente}
+                ` : ''}
+                
+                <h3>Historial de Movimientos</h3>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Movimiento</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${movimientosCilindro.map(m => `
+                                <tr>
+                                    <td>${formatearFechaHora(m.fecha)}</td>
+                                    <td>${m.tipo}</td>
+                                    <td>${m.nuevoEstado}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('detalleContent').innerHTML = html;
+            document.getElementById('modalDetalle').classList.add('active');
+        }
+
+        function verDetalleCliente(nombreCliente) {
+            const cilindros = Storage.get('cilindros');
+            const cilindrosCliente = cilindros.filter(c => c.clienteActual === nombreCliente);
+            
+            let html = `
+                <h3>${nombreCliente}</h3>
+                <p><strong>Cilindros actuales:</strong> ${cilindrosCliente.length}</p>
+                <p><strong>Arriendo pendiente:</strong> $${calcularArriendoCliente(nombreCliente).toLocaleString('es-CO')}</p>
+                <p><strong>Días promedio:</strong> ${calcularDiasPromedioCliente(nombreCliente)}</p>
+                <hr>
+                <h4>Cilindros:</h4>
+                <ul>
+                    ${cilindrosCliente.map(c => {
+                        const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                        return `<li>${c.codigo} - ${c.tipoGas} ${c.capacidad} (${dias} días)</li>`;
+                    }).join('')}
+                </ul>
+            `;
+            
+            document.getElementById('detalleContent').innerHTML = html;
+            document.getElementById('modalDetalle').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalDetalle').classList.remove('active');
+        }
+
+        function cerrarModalCliente() {
+            document.getElementById('modalEditarCliente').classList.remove('active');
+        }
+
+        function generarLinkCliente(nombreCliente) {
+            // Generar URL con el cliente preseleccionado
+            const baseUrl = window.location.href.split('?')[0];
+            const params = new URLSearchParams();
+            params.set('vista', 'cliente');
+            params.set('cliente', nombreCliente);
+            
+            const linkCompleto = `${baseUrl}?${params.toString()}`;
+            
+            // Copiar al portapapeles
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(linkCompleto).then(() => {
+                    // Mostrar modal con el link
+                    mostrarModalLink(linkCompleto, nombreCliente);
+                }).catch(() => {
+                    mostrarModalLink(linkCompleto, nombreCliente);
+                });
+            } else {
+                mostrarModalLink(linkCompleto, nombreCliente);
+            }
+        }
+
+        function mostrarModalLink(link, nombreCliente) {
+            const modal = document.getElementById('modalDetalle');
+            const content = document.getElementById('detalleContent');
+            
+            content.innerHTML = `
+                <h3>🔗 Link Compartible para ${nombreCliente}</h3>
+                <p>Comparte este link con el cliente para que pueda ver su información:</p>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0; word-break: break-all;">
+                    <strong>${link}</strong>
+                </div>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="copiarLink('${link}')">📋 Copiar Link</button>
+                    <button class="btn btn-success" onclick="enviarPorWhatsApp('${link}', '${nombreCliente.replace(/'/g, "\\'")}')">💬 Enviar por WhatsApp</button>
+                    <button class="btn btn-warning" onclick="enviarPorEmail('${link}', '${nombreCliente.replace(/'/g, "\\'")}')">📧 Enviar por Email</button>
+                </div>
+                
+                <div class="alert alert-info" style="margin-top: 20px;">
+                    ℹ️ <strong>Instrucciones para el cliente:</strong><br>
+                    1. Abrir el link<br>
+                    2. Automáticamente verá su información y cilindros<br>
+                    3. Puede ver días de uso y costos actualizados
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function copiarLink(link) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link).then(() => {
+                    alert('✅ Link copiado al portapapeles');
+                });
+            } else {
+                // Fallback para navegadores antiguos
+                const textarea = document.createElement('textarea');
+                textarea.value = link;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✅ Link copiado al portapapeles');
+            }
+        }
+
+        function enviarPorWhatsApp(link, nombreCliente) {
+            const mensaje = `Hola! Te comparto el link para que veas tus cilindros de SIG:\n\n${link}\n\nAhí podrás consultar los días de uso y costos actualizados.`;
+            const urlWhatsApp = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        function enviarPorEmail(link, nombreCliente) {
+            const asunto = `SIG - Consulta tus Cilindros - ${nombreCliente}`;
+            const cuerpo = `Hola,\n\nTe compartimos el link para que puedas consultar el estado de tus cilindros alquilados:\n\n${link}\n\nEn este portal podrás ver:\n- Tus cilindros actuales\n- Días de uso de cada uno\n- Costos de arriendo\n- Tus datos de contacto\n\nSaludos,\nEquipo SIG`;
+            
+            const mailtoLink = `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+            window.location.href = mailtoLink;
+        }
+
+        function editarCliente(clienteId) {
+            console.log('Editar cliente llamado con ID:', clienteId, typeof clienteId);
+            const clientes = Storage.get('clientes');
+            console.log('Total clientes:', clientes.length);
+            
+            // Asegurar que clienteId es número
+            const id = parseInt(clienteId);
+            const cliente = clientes.find(c => c.id === id);
+            
+            console.log('Cliente encontrado:', cliente);
+            
+            if (!cliente) {
+                alert('⚠️ Cliente no encontrado. ID: ' + clienteId);
+                console.error('IDs disponibles:', clientes.map(c => c.id));
+                return;
+            }
+            
+            // Llenar el formulario
+            document.getElementById('editClienteId').value = cliente.id;
+            document.getElementById('editNombreCliente').value = cliente.nombre;
+            document.getElementById('editNitCliente').value = cliente.nit || '';
+            document.getElementById('editContactoCliente').value = cliente.contacto || '';
+            document.getElementById('editTelefonoCliente').value = cliente.telefono || '';
+            document.getElementById('editEmailCliente').value = cliente.email || '';
+            document.getElementById('editDireccionCliente').value = cliente.direccion || '';
+            
+            // Mostrar modal
+            const modal = document.getElementById('modalEditarCliente');
+            console.log('Modal encontrado:', modal !== null);
+            if (modal) {
+                modal.classList.add('active');
+                console.log('Modal activado');
+            } else {
+                console.error('Modal no encontrado en el DOM');
+                alert('Error: Modal de edición no encontrado');
+            }
+        }
+
+        function editarClientePorNombre(nombreCliente) {
+            console.log('Editar cliente por nombre:', nombreCliente);
+            const clientes = Storage.get('clientes');
+            const cliente = clientes.find(c => c.nombre === nombreCliente);
+            
+            if (!cliente) {
+                alert('⚠️ Cliente no encontrado: ' + nombreCliente);
+                console.error('Clientes disponibles:', clientes.map(c => c.nombre));
+                return;
+            }
+            
+            console.log('Cliente encontrado:', cliente);
+            
+            // Llenar el formulario - GUARDAR EL NOMBRE EN LUGAR DEL ID
+            document.getElementById('editClienteId').value = cliente.nombre; // Guardamos nombre, no ID
+            document.getElementById('editNombreCliente').value = cliente.nombre;
+            document.getElementById('editNitCliente').value = cliente.nit || '';
+            document.getElementById('editContactoCliente').value = cliente.contacto || '';
+            document.getElementById('editTelefonoCliente').value = cliente.telefono || '';
+            document.getElementById('editEmailCliente').value = cliente.email || '';
+            document.getElementById('editDireccionCliente').value = cliente.direccion || '';
+            
+            // Mostrar modal
+            const modal = document.getElementById('modalEditarCliente');
+            if (modal) {
+                modal.classList.add('active');
+                console.log('Modal abierto para editar:', nombreCliente);
+            } else {
+                console.error('Modal no encontrado en el DOM');
+                alert('Error: Modal de edición no encontrado');
+            }
+        }
+
+        // Formulario de editar cliente
+        document.getElementById('formEditarCliente').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const nombreOriginal = document.getElementById('editClienteId').value; // Ahora tiene el nombre
+            console.log('Guardando cliente:', nombreOriginal);
+            
+            const clientes = Storage.get('clientes');
+            console.log('Total clientes en storage:', clientes.length);
+            
+            const clienteIndex = clientes.findIndex(c => c.nombre === nombreOriginal);
+            
+            console.log('Índice encontrado:', clienteIndex);
+            
+            if (clienteIndex === -1) {
+                console.error('Cliente no encontrado:', nombreOriginal);
+                console.error('Clientes disponibles:', clientes.map(c => c.nombre));
+                alert('⚠️ Error al actualizar cliente - No encontrado: ' + nombreOriginal);
+                return;
+            }
+            
+            const nombreNuevo = document.getElementById('editNombreCliente').value;
+            
+            console.log('Actualizando cliente:', nombreOriginal, '->', nombreNuevo);
+            
+            // Actualizar datos del cliente
+            clientes[clienteIndex].nombre = nombreNuevo;
+            clientes[clienteIndex].nit = document.getElementById('editNitCliente').value;
+            clientes[clienteIndex].contacto = document.getElementById('editContactoCliente').value;
+            clientes[clienteIndex].telefono = document.getElementById('editTelefonoCliente').value;
+            clientes[clienteIndex].email = document.getElementById('editEmailCliente').value;
+            clientes[clienteIndex].direccion = document.getElementById('editDireccionCliente').value;
+            
+            Storage.set('clientes', clientes);
+            console.log('Cliente actualizado en storage');
+            
+            // Si cambió el nombre, actualizar referencias en cilindros
+            if (nombreOriginal !== nombreNuevo) {
+                const cilindros = Storage.get('cilindros');
+                let actualizados = 0;
+                cilindros.forEach(c => {
+                    if (c.clienteActual === nombreOriginal) {
+                        c.clienteActual = nombreNuevo;
+                        if (c.estado.includes('En Cliente')) {
+                            c.estado = `En Cliente - ${nombreNuevo}`;
+                        }
+                        actualizados++;
+                    }
+                });
+                Storage.set('cilindros', cilindros);
+                console.log('Cilindros actualizados:', actualizados);
+            }
+            
+            alert('✅ Cliente actualizado exitosamente');
+            cerrarModalCliente();
+            cargarTablaClientes();
+            cargarOpcionesClientes();
+            actualizarDashboard();
+        });
+
+        function mostrarPruebasHidrostaticas() {
+            const cilindros = Storage.get('cilindros');
+            const container = document.getElementById('pruebasContainer');
+            
+            const hoy = new Date();
+            const cilindrosVencidos = [];
+            const cilindrosProximos = [];
+            
+            cilindros.forEach(c => {
+                if (!c.pruebaHidrostatica) return;
+                
+                const fechaPrueba = new Date(c.pruebaHidrostatica);
+                const fechaVencimiento = new Date(fechaPrueba);
+                fechaVencimiento.setFullYear(fechaVencimiento.getFullYear() + 5); // 5 años
+                
+                const diasParaVencer = Math.floor((fechaVencimiento - hoy) / (1000 * 60 * 60 * 24));
+                
+                if (diasParaVencer < 0) {
+                    cilindrosVencidos.push({...c, diasVencido: Math.abs(diasParaVencer)});
+                } else if (diasParaVencer <= 180) { // 6 meses
+                    cilindrosProximos.push({...c, diasParaVencer});
+                }
+            });
+            
+            if (cilindrosVencidos.length === 0 && cilindrosProximos.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">✅ No hay pruebas hidrostáticas vencidas o próximas a vencer</div>';
+                return;
+            }
+            
+            let html = '';
+            
+            if (cilindrosVencidos.length > 0) {
+                html += cilindrosVencidos.map(c => `
+                    <div class="alert alert-danger">
+                        <strong>🚨 ${c.codigo}</strong> - ${c.tipoGas} ${c.capacidad}<br>
+                        Prueba hidrostática <strong>VENCIDA</strong> hace ${c.diasVencido} días<br>
+                        Última prueba: ${c.pruebaHidrostatica}
+                    </div>
+                `).join('');
+            }
+            
+            if (cilindrosProximos.length > 0) {
+                html += cilindrosProximos.map(c => `
+                    <div class="alert alert-warning">
+                        <strong>⚠️ ${c.codigo}</strong> - ${c.tipoGas} ${c.capacidad}<br>
+                        Prueba hidrostática vence en <strong>${c.diasParaVencer} días</strong><br>
+                        Última prueba: ${c.pruebaHidrostatica}
+                    </div>
+                `).join('');
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function mostrarEstadisticasGas() {
+            const cilindros = Storage.get('cilindros');
+            const container = document.getElementById('estadisticasGas');
+            
+            const porGas = {};
+            cilindros.forEach(c => {
+                porGas[c.tipoGas] = (porGas[c.tipoGas] || 0) + 1;
+            });
+            
+            const total = cilindros.length;
+            const gases = Object.keys(porGas).sort((a, b) => porGas[b] - porGas[a]);
+            
+            const colores = {
+                'Oxigeno': '#667eea',
+                'Nitrogeno': '#43e97b',
+                'Argon': '#f5576c',
+                'Acetileno': '#ffd93d',
+                'CO2': '#4facfe',
+                'Mezcla': '#f093fb'
+            };
+            
+            container.innerHTML = gases.map(gas => {
+                const cantidad = porGas[gas];
+                const porcentaje = ((cantidad / total) * 100).toFixed(1);
+                const color = colores[gas] || '#6c757d';
+                
+                return `
+                    <div style="background: linear-gradient(135deg, ${color} 0%, ${color}dd 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 12px; opacity: 0.9;">${gas}</div>
+                        <div style="font-size: 32px; font-weight: 700; margin: 10px 0;">${cantidad}</div>
+                        <div style="font-size: 14px; opacity: 0.9;">${porcentaje}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function moverCilindro(codigo) {
+            const cilindros = Storage.get('cilindros');
+            const cilindro = cilindros.find(c => c.codigo === codigo);
+            
+            if (!cilindro) {
+                alert('⚠️ Cilindro no encontrado');
+                return;
+            }
+            
+            // Llenar información del cilindro
+            document.getElementById('infoCilindroMovimiento').innerHTML = `
+                <strong style="font-size: 18px;">${cilindro.codigo}</strong><br>
+                <span style="color: #6c757d;">${cilindro.tipoGas} - ${cilindro.capacidad}</span><br>
+                <span style="color: #6c757d;">Estado actual: <strong>${cilindro.estado}</strong></span>
+                ${cilindro.clienteActual ? `<br><span style="color: #6c757d;">Cliente: <strong>${cilindro.clienteActual}</strong></span>` : ''}
+            `;
+            
+            document.getElementById('codigoCilindroRapido').value = codigo;
+            document.getElementById('tipoMovimientoRapido').value = '';
+            document.getElementById('observacionesRapido').value = '';
+            document.getElementById('clienteGroupRapido').style.display = 'none';
+            
+            // Cargar opciones de clientes
+            const clientes = Storage.get('clientes');
+            const selectCliente = document.getElementById('clienteMovimientoRapido');
+            selectCliente.innerHTML = '<option value="">Seleccionar cliente...</option>' + 
+                clientes.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+            
+            // Abrir modal
+            document.getElementById('modalMovimientoRapido').classList.add('active');
+        }
+
+        function cerrarModalMovimiento() {
+            document.getElementById('modalMovimientoRapido').classList.remove('active');
+        }
+
+        // Manejar cambio de tipo de movimiento en modal rápido
+        document.getElementById('tipoMovimientoRapido').addEventListener('change', (e) => {
+            const clienteGroup = document.getElementById('clienteGroupRapido');
+            if (e.target.value === 'Salida a Cliente') {
+                clienteGroup.style.display = 'block';
+                document.getElementById('clienteMovimientoRapido').required = true;
+            } else {
+                clienteGroup.style.display = 'none';
+                document.getElementById('clienteMovimientoRapido').required = false;
+            }
+        });
+
+        // Formulario de movimiento rápido
+        document.getElementById('formMovimientoRapido').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const codigoCilindro = document.getElementById('codigoCilindroRapido').value;
+            const tipoMovimiento = document.getElementById('tipoMovimientoRapido').value;
+            const clienteNombre = document.getElementById('clienteMovimientoRapido').value;
+            const observaciones = document.getElementById('observacionesRapido').value;
+
+            const cilindros = Storage.get('cilindros');
+            const cilindroIndex = cilindros.findIndex(c => c.codigo === codigoCilindro);
+
+            if (cilindroIndex === -1) {
+                alert('⚠️ Cilindro no encontrado');
+                return;
+            }
+
+            let nuevoEstado = '';
+            let cliente = null;
+
+            switch(tipoMovimiento) {
+                case 'Salida a Cliente':
+                    if (!clienteNombre) {
+                        alert('⚠️ Debe seleccionar un cliente');
+                        return;
+                    }
+                    nuevoEstado = `En Cliente - ${clienteNombre}`;
+                    cilindros[cilindroIndex].clienteActual = clienteNombre;
+                    cilindros[cilindroIndex].fechaSalidaCliente = new Date().toISOString().split('T')[0];
+                    cliente = clienteNombre;
+                    break;
+                case 'Retorno de Cliente':
+                    nuevoEstado = 'En SIG';
+                    cilindros[cilindroIndex].clienteActual = null;
+                    cilindros[cilindroIndex].fechaSalidaCliente = null;
+                    break;
+                case 'Envio a CGP':
+                    nuevoEstado = 'En CGP';
+                    break;
+                case 'Retorno de CGP':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'Envio a Messer':
+                    nuevoEstado = 'En Messer';
+                    break;
+                case 'Retorno de Messer':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'Envio a Sumind':
+                    nuevoEstado = 'En Sumind';
+                    break;
+                case 'Retorno de Sumind':
+                    nuevoEstado = 'En SIG';
+                    break;
+                case 'En Llenado':
+                    nuevoEstado = 'En Llenado';
+                    break;
+            }
+
+            cilindros[cilindroIndex].estado = nuevoEstado;
+            cilindros[cilindroIndex].ultimaActualizacion = new Date().toISOString();
+
+            Storage.set('cilindros', cilindros);
+            registrarMovimientoInterno(codigoCilindro, tipoMovimiento, nuevoEstado, cliente, observaciones);
+
+            alert('✅ Movimiento registrado exitosamente');
+            cerrarModalMovimiento();
+            cargarTablaCilindros();
+            cargarTablaMovimientos();
+            actualizarDashboard();
+        });
+
+        function getEstadoBadge(estado) {
+            if (estado.includes('Cliente')) return 'cliente';
+            if (estado.includes('CGP')) return 'cgp';
+            if (estado.includes('Messer')) return 'messer';
+            if (estado.includes('Sumind')) return 'sumind';
+            if (estado.includes('Llenado')) return 'llenado';
+            return 'sig';
+        }
+
+        function formatearFecha(fecha) {
+            const d = new Date(fecha);
+            return d.toLocaleDateString('es-CO');
+        }
+
+        function formatearFechaHora(fecha) {
+            const d = new Date(fecha);
+            return d.toLocaleString('es-CO');
+        }
+
+        // ==================== IMPORTACIÓN DESDE EXCEL ====================
+        
+        function extraerClienteActual(historial) {
+            if (!historial) return null;
+            
+            const historialUpper = String(historial).toUpperCase();
+            const clientes = [
+                'TREBOL', 'GAME', 'SOMEC', 'NUTRIUM', 'MOON INGENIERIA', 'MONN INGENIERIA',
+                'ORLANDO CRUZ', 'COLMECANICAS', 'SISTEMAS INDUSTRIALES', 'MAQUINADOS MILLAN',
+                'TAFUR', 'MYR', 'BENTONITAS', 'HACIENDA NORMANDIA', 'COMPAÑIA CULTIVADORA',
+                'AISLAMIENTOS TERMICOS', 'GOLOSO', 'AGRIPORVENIR', 'ALIADOS TECNICOS',
+                'AVL REFRIGERACION', 'CAÑA DE ZAUCAR', 'CONSTRUMONTAJES', 'ECHEVERRY',
+                'ALIMENTOS GRANULADO', 'JUAN ALEJANDRO PARRA', 'VICTOR HUGO CEDIEL',
+                'ARTESANIAS EL ROSAL', 'REPRESENTACIONES PRODUCTOS', 'MAQUINARIA BEDOYA',
+                'JUAN JOSE GONZALEZ', 'ALMACEN TALLER CENTRAL', 'ACOPLES Y MANGUERAS'
+            ];
+            
+            const partes = historialUpper.split('/').reverse();
+            
+            for (const parte of partes) {
+                if (parte.includes('DVTO') || parte.includes('SUMIND') || 
+                    parte.includes('ALVARO') || parte.includes('LLENANDO') || 
+                    parte.includes('CGP') || parte.includes('MESSER')) {
+                    continue;
+                }
+                
+                for (const cliente of clientes) {
+                    if (parte.includes(cliente)) {
+                        return cliente.split(' ').map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
+                    }
+                }
+            }
+            
+            return null;
+        }
+
+        function extraerFechaSalida(historial, cliente) {
+            if (!historial || !cliente) return null;
+            
+            const historialStr = String(historial);
+            const clienteUpper = cliente.toUpperCase();
+            
+            const fechaRegex = /(\d{2})\/(\d{2})\/(\d{4})/g;
+            const fechas = [...historialStr.matchAll(fechaRegex)];
+            
+            if (historialStr.toUpperCase().includes(clienteUpper)) {
+                const idx = historialStr.toUpperCase().lastIndexOf(clienteUpper);
+                const textoCercano = historialStr.substring(Math.max(0, idx - 100), idx + 100);
+                const fechasCercanas = [...textoCercano.matchAll(fechaRegex)];
+                
+                if (fechasCercanas.length > 0) {
+                    const ultima = fechasCercanas[fechasCercanas.length - 1];
+                    return `${ultima[3]}-${ultima[2]}-${ultima[1]}`;
+                }
+            }
+            
+            if (fechas.length > 0) {
+                const ultima = fechas[fechas.length - 1];
+                return `${ultima[3]}-${ultima[2]}-${ultima[1]}`;
+            }
+            
+            return null;
+        }
+
+        function determinarEstadoActual(historial, cliente) {
+            if (!historial) return "En SIG";
+            
+            const historialUpper = String(historial).toUpperCase();
+            const ultimoTexto = historialUpper.slice(-150);
+            
+            if (cliente) {
+                return `En Cliente - ${cliente}`;
+            } else if (ultimoTexto.includes('SUMIND LLENANDO') || ultimoTexto.includes('SUMIND LLENNANDO')) {
+                return "En Sumind";
+            } else if (ultimoTexto.includes('ALVARO') && ultimoTexto.includes('LLENANDO')) {
+                return "En Llenado";
+            } else if (ultimoTexto.includes('CGP') && !ultimoTexto.split('CGP').pop().slice(0, 30).includes('DVTO')) {
+                return "En CGP";
+            } else {
+                return "En SIG";
+            }
+        }
+
+        function convertirFechaExcel(valor) {
+            if (!valor) return "";
+            
+            if (valor instanceof Date) {
+                return valor.toISOString().split('T')[0];
+            }
+            
+            if (typeof valor === 'number') {
+                const date = new Date((valor - 25569) * 86400 * 1000);
+                return date.toISOString().split('T')[0];
+            }
+            
+            if (typeof valor === 'string') {
+                if (valor.includes('-') || valor.includes('/')) {
+                    try {
+                        const d = new Date(valor);
+                        if (!isNaN(d.getTime())) {
+                            return d.toISOString().split('T')[0];
+                        }
+                    } catch (e) {}
+                }
+            }
+            
+            return "";
+        }
+
+        document.getElementById('importExcel').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            console.log('=== INICIANDO IMPORTACIÓN ===');
+            console.log('Archivo:', file.name, 'Tamaño:', file.size);
+
+            document.getElementById('importProgress').style.display = 'block';
+            document.getElementById('importResult').style.display = 'none';
+            
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    console.log('Archivo leído, procesando...');
+                    const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    console.log('Workbook cargado. Hojas:', workbook.SheetNames);
+                    
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                    console.log('Total de filas:', rows.length);
+                    console.log('Primera fila (encabezados?):', rows[0]);
+                    console.log('Segunda fila (ejemplo):', rows[1]);
+
+                    let cilindrosImportados = 0;
+                    let clientesImportados = 0;
+                    let movimientosCreados = 0;
+                    let errores = 0;
+
+                    const cilindros = Storage.get('cilindros');
+                    const clientes = Storage.get('clientes');
+                    const movimientos = Storage.get('movimientos');
+                    
+                    console.log('Estado actual - Cilindros:', cilindros.length, 'Clientes:', clientes.length);
+                    
+                    const clientesSet = new Set(clientes.map(c => c.nombre));
+                    const clientesNuevos = new Set();
+
+                    for (let i = 1; i < rows.length; i++) {
+                        try {
+                            updateProgress((i / rows.length) * 100, `Procesando fila ${i} de ${rows.length}...`);
+                            
+                            const row = rows[i];
+                            
+                            // Log cada 10 filas
+                            if (i % 10 === 0) {
+                                console.log(`Fila ${i}:`, row.slice(0, 8));
+                            }
+                            
+                            // Verificar que existe número de serie (columna 6)
+                            if (!row[6] || row[6] === '') {
+                                console.log(`Fila ${i}: Sin número de serie, saltando`);
+                                continue;
+                            }
+                            
+                            const numeroSerie = String(row[6]).trim();
+                            const codigo = `SIG-${numeroSerie}`;
+                            
+                            // Verificar si ya existe
+                            if (cilindros.find(c => c.codigo === codigo)) {
+                                console.log(`Fila ${i}: Cilindro ${codigo} ya existe, saltando`);
+                                continue;
+                            }
+                            
+                            // Extraer datos
+                            const fechaIngreso = row[0] || null;
+                            const fechaPrueba = row[1] || null;
+                            const ubicacion = row[3] || "SIG";
+                            const tipoGasCol = row[4] || "INDUSTRIAL";
+                            const capacidad = row[5] || "6.5";
+                            const historial = row[7] || "";
+                            
+                            // Determinar tipo de gas
+                            let tipoGas = "Oxigeno";
+                            const ubicacionStr = String(ubicacion).toUpperCase() + String(tipoGasCol).toUpperCase();
+                            
+                            if (ubicacionStr.includes("ARGON")) {
+                                tipoGas = "Argon";
+                            } else if (ubicacionStr.includes("NITRO")) {
+                                tipoGas = "Nitrogeno";
+                            } else if (ubicacionStr.includes("ACETILENO")) {
+                                tipoGas = "Acetileno";
+                            } else if (ubicacionStr.includes("CO2")) {
+                                tipoGas = "CO2";
+                            } else if (ubicacionStr.includes("MEZCLA")) {
+                                tipoGas = "Mezcla";
+                            }
+                            
+                            // Normalizar capacidad
+                            let capStr = String(capacidad).replace(" ", "");
+                            if (!capStr.includes("m3") && !capStr.includes("kg") && !capStr.includes("m³")) {
+                                if (["Argon", "Oxigeno", "Nitrogeno", "Mezcla"].includes(tipoGas)) {
+                                    capStr = `${capStr}m3`;
+                                } else {
+                                    capStr = `${capStr}kg`;
+                                }
+                            }
+                            
+                            // Extraer cliente actual
+                            const clienteActual = extraerClienteActual(historial);
+                            if (clienteActual && !clientesSet.has(clienteActual)) {
+                                clientesNuevos.add(clienteActual);
+                                clientesSet.add(clienteActual);
+                            }
+                            
+                            // Extraer fecha de salida
+                            const fechaSalida = clienteActual ? extraerFechaSalida(historial, clienteActual) : null;
+                            
+                            // Determinar estado
+                            const estado = determinarEstadoActual(historial, clienteActual);
+                            
+                            // Crear cilindro
+                            const cilindro = {
+                                id: Date.now() + i,
+                                codigo: codigo,
+                                propietario: "SIG",
+                                tipoGas: tipoGas,
+                                capacidad: capStr,
+                                estado: estado,
+                                pruebaHidrostatica: convertirFechaExcel(fechaPrueba),
+                                fechaRegistro: convertirFechaExcel(fechaIngreso) || new Date().toISOString(),
+                                ultimaActualizacion: new Date().toISOString(),
+                                clienteActual: clienteActual,
+                                fechaSalidaCliente: fechaSalida,
+                                numeroSerie: numeroSerie
+                            };
+                            
+                            cilindros.push(cilindro);
+                            cilindrosImportados++;
+                            
+                            // Crear movimiento
+                            const movimiento = {
+                                id: Date.now() + i + 1000000,
+                                codigoCilindro: codigo,
+                                tipo: "Importación desde Excel",
+                                nuevoEstado: estado,
+                                cliente: clienteActual,
+                                observaciones: `Importado - ${estado}`,
+                                fecha: convertirFechaExcel(fechaIngreso) || new Date().toISOString(),
+                                usuario: "admin"
+                            };
+                            
+                            movimientos.push(movimiento);
+                            movimientosCreados++;
+                            
+                        } catch (error) {
+                            console.error(`Error en fila ${i}:`, error);
+                            errores++;
+                        }
+                        
+                        await new Promise(resolve => setTimeout(resolve, 5));
+                    }
+                    
+                    console.log('=== PROCESAMIENTO COMPLETADO ===');
+                    console.log('Cilindros importados:', cilindrosImportados);
+                    console.log('Clientes nuevos detectados:', clientesNuevos.size);
+                    console.log('Errores:', errores);
+                    
+                    // Agregar clientes nuevos
+                    clientesNuevos.forEach((nombreCliente, idx) => {
+                        const cliente = {
+                            id: Date.now() + idx + 2000000,
+                            nombre: nombreCliente,
+                            nit: "",
+                            contacto: "",
+                            telefono: "",
+                            email: "",
+                            direccion: "",
+                            fechaRegistro: new Date().toISOString()
+                        };
+                        clientes.push(cliente);
+                        clientesImportados++;
+                    });
+
+                    Storage.set('cilindros', cilindros);
+                    Storage.set('clientes', clientes);
+                    Storage.set('movimientos', movimientos);
+                    
+                    console.log('Datos guardados en localStorage');
+
+                    mostrarResultadoImportacion(cilindrosImportados, clientesImportados, movimientosCreados);
+                    actualizarDashboard();
+                    cargarTablaCilindros();
+                    cargarTablaClientes();
+                    cargarTablaMovimientos();
+                    cargarOpcionesCilindros();
+                    cargarOpcionesClientes();
+                    
+                    console.log('=== IMPORTACIÓN FINALIZADA ===');
+
+                } catch (error) {
+                    console.error('❌ ERROR CRÍTICO:', error);
+                    alert('❌ Error al importar el archivo: ' + error.message + '\n\nRevisa la consola (F12) para más detalles.');
+                }
+                
+                document.getElementById('importProgress').style.display = 'none';
+            };
+            
+            reader.onerror = (error) => {
+                console.error('Error al leer archivo:', error);
+                alert('❌ Error al leer el archivo');
+            };
+            
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+        });
+
+        function updateProgress(percent, message) {
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('importStatus').textContent = message;
+        }
+
+        function mostrarResultadoImportacion(cilindros, clientes, movimientos) {
+            document.getElementById('importResult').style.display = 'block';
+            document.getElementById('importSummary').innerHTML = `
+                <div class="alert alert-success">
+                    <h3>✅ Importación Completada</h3>
+                    <ul style="margin: 10px 0 0 20px;">
+                        <li><strong>${cilindros}</strong> cilindros importados</li>
+                        <li><strong>${clientes}</strong> clientes extraídos</li>
+                        <li><strong>${movimientos}</strong> movimientos creados</li>
+                    </ul>
+                    <p style="margin-top: 15px;">Los datos se han cargado exitosamente. Revisa el Dashboard para ver el resumen.</p>
+                </div>
+            `;
+        }
+
+        function exportarExcelCompleto() {
+            const cilindros = Storage.get('cilindros');
+            const clientes = Storage.get('clientes');
+            
+            if (cilindros.length === 0) {
+                alert('⚠️ No hay cilindros para exportar');
+                return;
+            }
+            
+            // Preparar datos para Excel
+            const datosExcel = cilindros.map(c => {
+                const dias = c.fechaSalidaCliente ? calcularDiasAlquiler(c.fechaSalidaCliente) : 0;
+                const arriendo = calcularArriendo(dias);
+                const cliente = clientes.find(cl => cl.nombre === c.clienteActual);
+                
+                return {
+                    'Código': c.codigo,
+                    'Propietario': c.propietario,
+                    'Tipo Gas': c.tipoGas,
+                    'Capacidad': c.capacidad,
+                    'Estado': c.estado,
+                    'Cliente Actual': c.clienteActual || '',
+                    'NIT Cliente': cliente?.nit || '',
+                    'Fecha Registro': c.fechaRegistro ? formatearFecha(c.fechaRegistro) : '',
+                    'Fecha Salida Cliente': c.fechaSalidaCliente || '',
+                    'Días Alquilado': dias,
+                    'Días Cobro': Math.max(0, dias - 90),
+                    'Arriendo COP': arriendo,
+                    'Prueba Hidrostática': c.pruebaHidrostatica || '',
+                    'Número Serie': c.numeroSerie || ''
+                };
+            });
+            
+            // Crear hoja de Excel
+            const ws = XLSX.utils.json_to_sheet(datosExcel);
+            
+            // Ajustar ancho de columnas
+            const colWidths = [
+                {wch: 15}, // Código
+                {wch: 12}, // Propietario
+                {wch: 12}, // Tipo Gas
+                {wch: 10}, // Capacidad
+                {wch: 20}, // Estado
+                {wch: 25}, // Cliente
+                {wch: 15}, // NIT
+                {wch: 12}, // Fecha Registro
+                {wch: 12}, // Fecha Salida
+                {wch: 10}, // Días
+                {wch: 10}, // Días Cobro
+                {wch: 12}, // Arriendo
+                {wch: 12}, // Prueba
+                {wch: 15}  // Serie
+            ];
+            ws['!cols'] = colWidths;
+            
+            // Crear libro y agregar hoja
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Cilindros');
+            
+            // Descargar
+            const fecha = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `SIG-Cilindros-Completo-${fecha}.xlsx`);
+        }
+
+        function exportarParaMekano() {
+            const cilindros = Storage.get('cilindros');
+            const clientes = Storage.get('clientes');
+            
+            // Filtrar solo cilindros con arriendo > 90 días
+            const cilindrosArriendo = cilindros.filter(c => {
+                if (!c.fechaSalidaCliente) return false;
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                return dias > 90;
+            });
+            
+            if (cilindrosArriendo.length === 0) {
+                alert('⚠️ No hay cilindros con arriendo para facturar');
+                return;
+            }
+            
+            // Agrupar por cliente
+            const porCliente = {};
+            cilindrosArriendo.forEach(c => {
+                const nombreCliente = c.clienteActual || 'Sin Cliente';
+                if (!porCliente[nombreCliente]) {
+                    porCliente[nombreCliente] = [];
+                }
+                porCliente[nombreCliente].push(c);
+            });
+            
+            // Preparar datos para Mekano
+            const datosMekano = [];
+            
+            Object.keys(porCliente).forEach(nombreCliente => {
+                const cliente = clientes.find(cl => cl.nombre === nombreCliente);
+                const cilindrosCliente = porCliente[nombreCliente];
+                
+                cilindrosCliente.forEach(c => {
+                    const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                    const diasCobro = dias - 90;
+                    const arriendo = calcularArriendo(dias);
+                    
+                    datosMekano.push({
+                        'Cliente': nombreCliente,
+                        'NIT': cliente?.nit || '',
+                        'Código Cilindro': c.codigo,
+                        'Tipo Gas': c.tipoGas,
+                        'Capacidad': c.capacidad,
+                        'Fecha Salida': c.fechaSalidaCliente,
+                        'Total Días': dias,
+                        'Días Cobro': diasCobro,
+                        'Tarifa Día': 1000,
+                        'Total Arriendo': arriendo,
+                        'Período': `${formatearFecha(c.fechaSalidaCliente)} - ${formatearFecha(new Date())}`,
+                        'Observaciones': `Arriendo ${diasCobro} días`
+                    });
+                });
+            });
+            
+            // Ordenar por cliente y arriendo
+            datosMekano.sort((a, b) => {
+                if (a.Cliente !== b.Cliente) {
+                    return a.Cliente.localeCompare(b.Cliente);
+                }
+                return b['Total Arriendo'] - a['Total Arriendo'];
+            });
+            
+            // Crear hoja de Excel
+            const ws = XLSX.utils.json_to_sheet(datosMekano);
+            
+            // Ajustar anchos
+            ws['!cols'] = [
+                {wch: 25}, {wch: 15}, {wch: 15}, {wch: 12}, {wch: 10},
+                {wch: 12}, {wch: 10}, {wch: 10}, {wch: 10}, {wch: 12},
+                {wch: 25}, {wch: 20}
+            ];
+            
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Facturación');
+            
+            // Agregar hoja resumen
+            const resumen = Object.keys(porCliente).map(nombreCliente => {
+                const cliente = clientes.find(cl => cl.nombre === nombreCliente);
+                const cilindrosCliente = porCliente[nombreCliente];
+                const totalArriendo = cilindrosCliente.reduce((sum, c) => {
+                    const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                    return sum + calcularArriendo(dias);
+                }, 0);
+                
+                return {
+                    'Cliente': nombreCliente,
+                    'NIT': cliente?.nit || '',
+                    'Cantidad Cilindros': cilindrosCliente.length,
+                    'Total Arriendo': totalArriendo
+                };
+            });
+            
+            resumen.sort((a, b) => b['Total Arriendo'] - a['Total Arriendo']);
+            
+            const wsResumen = XLSX.utils.json_to_sheet(resumen);
+            wsResumen['!cols'] = [{wch: 25}, {wch: 15}, {wch: 15}, {wch: 15}];
+            XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen');
+            
+            // Descargar
+            const fecha = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `SIG-Facturacion-Mekano-${fecha}.xlsx`);
+        }
+
+        function exportarBackup() {
+            const cilindros = Storage.get('cilindros');
+            const movimientos = Storage.get('movimientos');
+            const clientes = Storage.get('clientes');
+
+            const datos = {
+                cilindros,
+                movimientos,
+                clientes,
+                exportado: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sig-cilindros-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function limpiarTodosLosDatos() {
+            if (!confirm('⚠️ ¿Estás seguro de que quieres ELIMINAR TODOS LOS DATOS?\n\nEsto borrará:\n- Todos los cilindros\n- Todos los clientes\n- Todos los movimientos\n\nEsta acción NO se puede deshacer.')) {
+                return;
+            }
+            
+            if (!confirm('🚨 ÚLTIMA CONFIRMACIÓN\n\n¿Realmente quieres borrar todo? Te recomendamos hacer un backup primero.')) {
+                return;
+            }
+            
+            Storage.set('cilindros', []);
+            Storage.set('movimientos', []);
+            Storage.set('clientes', []);
+            
+            alert('✅ Todos los datos han sido eliminados');
+            
+            actualizarDashboard();
+            cargarTablaCilindros();
+            cargarTablaClientes();
+            cargarTablaMovimientos();
+            cargarOpcionesCilindros();
+            cargarOpcionesClientes();
+        }
+
+        // ==================== VISTA CLIENTE ====================
+        let clienteActualVistaCliente = null;
+
+        function mostrarDatosCliente(clienteNombre) {
+            const clientes = Storage.get('clientes');
+            const cliente = clientes.find(c => c.nombre === clienteNombre);
+            
+            if (!cliente) return;
+            
+            clienteActualVistaCliente = cliente;
+            
+            const contenido = document.getElementById('datosClienteContenido');
+            const seccion = document.getElementById('datosClienteSection');
+            
+            seccion.style.display = 'block';
+            
+            contenido.innerHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">RAZÓN SOCIAL</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;"><strong>${cliente.nombre}</strong></p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">NIT/DOCUMENTO</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;">${cliente.nit || '<span style="color: #dc3545;">Sin registrar</span>'}</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">CONTACTO</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;">${cliente.contacto || '<span style="color: #dc3545;">Sin registrar</span>'}</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">TELÉFONO</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;">${cliente.telefono ? `<a href="tel:${cliente.telefono}">${cliente.telefono}</a>` : '<span style="color: #dc3545;">Sin registrar</span>'}</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">EMAIL</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;">${cliente.email ? `<a href="mailto:${cliente.email}">${cliente.email}</a>` : '<span style="color: #dc3545;">Sin registrar</span>'}</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #6c757d; font-size: 12px;">DIRECCIÓN</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 16px;">${cliente.direccion || '<span style="color: #dc3545;">Sin registrar</span>'}</p>
+                </div>
+            `;
+        }
+
+        function cargarCilindrosCliente(clienteNombre) {
+            const cilindros = Storage.get('cilindros');
+            let cilindrosCliente = cilindros.filter(c => c.clienteActual === clienteNombre);
+            const tbody = document.getElementById('tablaCilindrosCliente');
+
+            // Mostrar stats
+            document.getElementById('clientStats').style.display = 'grid';
+            document.getElementById('clientCilindros').textContent = cilindrosCliente.length;
+            document.getElementById('clientDias').textContent = calcularDiasPromedioCliente(clienteNombre);
+            document.getElementById('clientArriendo').textContent = '$' + calcularArriendoCliente(clienteNombre).toLocaleString('es-CO');
+
+            if (cilindrosCliente.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px; color: #6c757d;">No tiene cilindros alquilados</td></tr>';
+                return;
+            }
+
+            // Calcular datos y ordenar
+            const cilindrosConDatos = cilindrosCliente.map(c => {
+                const dias = calcularDiasAlquiler(c.fechaSalidaCliente);
+                const costo = calcularArriendo(dias);
+                return { ...c, dias, costo };
+            });
+
+            cilindrosConDatos.sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(ordenVistaCliente.columna) {
+                    case 'codigo': valorA = a.codigo; valorB = b.codigo; break;
+                    case 'gas': valorA = a.tipoGas; valorB = b.tipoGas; break;
+                    case 'capacidad': valorA = parseFloat(a.capacidad); valorB = parseFloat(b.capacidad); break;
+                    case 'dias': valorA = a.dias; valorB = b.dias; break;
+                    case 'fechaSalida': valorA = a.fechaSalidaCliente || ''; valorB = b.fechaSalidaCliente || ''; break;
+                    case 'costo': valorA = a.costo; valorB = b.costo; break;
+                    case 'estado': valorA = a.estado; valorB = b.estado; break;
+                    default: valorA = a.dias; valorB = b.dias;
+                }
+                
+                if (ordenVistaCliente.direccion === 'asc') {
+                    return valorA > valorB ? 1 : -1;
+                } else {
+                    return valorA < valorB ? 1 : -1;
+                }
+            });
+
+            tbody.innerHTML = cilindrosConDatos.map(c => {
+                return `
+                    <tr>
+                        <td><strong>${c.codigo}</strong></td>
+                        <td>${c.tipoGas}</td>
+                        <td>${c.capacidad}</td>
+                        <td>${c.dias} días</td>
+                        <td>${c.fechaSalidaCliente || '-'}</td>
+                        <td><strong>$${c.costo.toLocaleString('es-CO')}</strong>${c.dias <= 90 ? ' (gracia)' : ''}</td>
+                        <td><span class="badge badge-cliente">En su poder</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('clienteSelector').addEventListener('change', (e) => {
+            const clienteNombre = e.target.value;
+            if (!clienteNombre) {
+                document.getElementById('clientStats').style.display = 'none';
+                document.getElementById('datosClienteSection').style.display = 'none';
+                document.getElementById('tablaCilindrosCliente').innerHTML = '';
+                return;
+            }
+            
+            mostrarDatosCliente(clienteNombre);
+            cargarCilindrosCliente(clienteNombre);
+        });
+
+        // ==================== FILTROS ====================
+        document.getElementById('searchCilindros').addEventListener('input', filtrarCilindros);
+        document.getElementById('filterEstado').addEventListener('change', filtrarCilindros);
+        document.getElementById('filterGas').addEventListener('change', filtrarCilindros);
+
+        function filtrarCilindros() {
+            const busqueda = document.getElementById('searchCilindros').value.toLowerCase();
+            const estado = document.getElementById('filterEstado').value;
+            const gas = document.getElementById('filterGas').value;
+            const filas = document.querySelectorAll('#tablaCilindros tr');
+            
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                const cumpleBusqueda = texto.includes(busqueda);
+                const cumpleEstado = !estado || texto.includes(estado.toLowerCase());
+                const cumpleGas = !gas || texto.includes(gas.toLowerCase());
+                
+                fila.style.display = (cumpleBusqueda && cumpleEstado && cumpleGas) ? '' : 'none';
+            });
+        }
+
+        document.getElementById('searchMovimientos').addEventListener('input', (e) => {
+            const busqueda = e.target.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaMovimientos tr');
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(busqueda) ? '' : 'none';
+            });
+        });
+
+        document.getElementById('searchClientes').addEventListener('input', (e) => {
+            const busqueda = e.target.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaClientes tr');
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(busqueda) ? '' : 'none';
+            });
+        });
+
+        // ==================== INICIALIZACIÓN ====================
+        // Establecer fecha de hoy por defecto
+        document.getElementById('fechaRegistro').value = new Date().toISOString().split('T')[0];
+        
+        // Detectar parámetros URL para vista directa de cliente
+        const urlParams = new URLSearchParams(window.location.search);
+        const vistaParam = urlParams.get('vista');
+        const clienteParam = urlParams.get('cliente');
+        
+        if (vistaParam === 'cliente') {
+            // Cambiar a vista cliente automáticamente
+            document.getElementById('roleSelector').value = 'client';
+            document.getElementById('adminView').style.display = 'none';
+            document.getElementById('clientView').style.display = 'block';
+            
+            // Cargar selector de clientes primero
+            cargarClientesSelector();
+            
+            // Si hay cliente específico, seleccionarlo después de un pequeño delay
+            if (clienteParam) {
+                setTimeout(() => {
+                    const selector = document.getElementById('clienteSelector');
+                    selector.value = clienteParam;
+                    mostrarDatosCliente(clienteParam);
+                    cargarCilindrosCliente(clienteParam);
+                }, 100);
+            }
+        }
+        
+        actualizarDashboard();
+        cargarTablaCilindros();
+        cargarTablaMovimientos();
+        cargarTablaClientes();
+        cargarOpcionesCilindros();
+        cargarOpcionesClientes();
+    </script>
+</body>
+</html>
